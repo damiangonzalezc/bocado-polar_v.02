@@ -19,6 +19,22 @@ export const MAX_KG_FORMATO = 12.5;
 
 const LETRAS = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$/;
 
+/** Prefijo fijo de Chile para el teléfono del registro (el usuario escribe solo los 9 dígitos). */
+export const PREFIJO_TELEFONO = '+56';
+
+/** Límites de caracteres del registro e inicio de sesión (iguales o menores a los de ms-auth). */
+export const LIMITES = {
+    nombre: 30,
+    apellido: 30,
+    rut: 12,
+    email: 120,
+    celular: 11, // "9 1234 5678" con espacios (lo que queda escrito)
+    telefonoPegado: 15, // deja pegar "+56 9 1234 5678"; el formato lo deja en 9 dígitos
+    passwordMin: 8,
+    passwordMax: 64,
+    direccion: 100,
+} as const;
+
 class ValidationService {
     /* =================== Funciones puras =================== */
 
@@ -123,6 +139,25 @@ class ValidationService {
         return /^(\+?56)?\s?9\s?\d{4}\s?\d{4}$/.test(tel.trim());
     }
 
+    /**
+     * Celular sin el +56: deja solo dígitos (máx. 9) y los agrupa como "9 1234 5678".
+     * Si el usuario pega el número completo (+56 9 ...), se quita el 56 del inicio.
+     */
+    static formatearCelular(v: string): string {
+        let d = String(v).replace(/\D/g, '');
+        if (d.length > 9 && d.startsWith('56')) d = d.slice(2);
+        d = d.slice(0, 9);
+        if (d.length <= 1) return d;
+        if (d.length <= 5) return `${d.slice(0, 1)} ${d.slice(1)}`;
+        return `${d.slice(0, 1)} ${d.slice(1, 5)} ${d.slice(5)}`;
+    }
+
+    /** "9 1234 5678" → "+56 9 1234 5678" (formato que acepta ms-auth). */
+    static telefonoParaApi(celular: string): string {
+        const d = this.formatearCelular(celular);
+        return d ? `${PREFIJO_TELEFONO} ${d}` : '';
+    }
+
     /** Número con coma o punto decimal: "1,5" → 1.5 */
     static numero(v: string): number {
         return Number(String(v).trim().replace(',', '.'));
@@ -169,6 +204,21 @@ class ValidationService {
 
     static telefono(): Regla {
         return (v) => (!v.trim() || ValidationService.validarTelefono(v) ? '' : 'Teléfono chileno inválido. Formato: +56 9 1234 5678.');
+    }
+
+    /** Celular chileno sin el +56: 9 dígitos que empiezan con 9. */
+    static celular(): Regla {
+        return (v) => {
+            const d = v.replace(/\D/g, '');
+            if (!d) return '';
+            if (!d.startsWith('9')) return 'El celular debe empezar con 9.';
+            return d.length === 9 ? '' : `El celular tiene 9 dígitos (tiene ${d.length}).`;
+        };
+    }
+
+    /** Largo máximo de cualquier campo (no revisa vacíos). */
+    static maximo(max: number): Regla {
+        return (v) => (v.length <= max ? '' : `Máximo ${max} caracteres (tiene ${v.length}).`);
     }
 
     /** Dirección (prototipo V3): calle con o sin número (ej: O'Higgins 1234 o Camino a Lota). */

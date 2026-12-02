@@ -1,0 +1,2324 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Snapshots del inicio de sesión > 1. login vacío 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Iniciar sesión
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU003
+    </span>
+  </div>
+  <section
+    aria-labelledby="login-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="login-titulo"
+    >
+      Ingresa a tu cuenta
+    </h2>
+    <form
+      aria-labelledby="login-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="field"
+      >
+        <label
+          for="login-email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="login-email-hint login-email-error"
+          aria-invalid="false"
+          autocomplete="username"
+          class="input"
+          id="login-email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-email-hint"
+        >
+          Prueba: cliente@bocado.cl
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="login-password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="login-password-hint login-password-error"
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="input"
+          id="login-password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-password-hint"
+        >
+          Prueba: PolarCliente#26
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-password-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Ingresar
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+      >
+        Continuar con Google
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿No tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/registro"
+      >
+        Crear cuenta
+      </a>
+    </p>
+    <p
+      class="muted"
+    >
+      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del inicio de sesión > 2. login con errores después de enviar vacío 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Iniciar sesión
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU003
+    </span>
+  </div>
+  <section
+    aria-labelledby="login-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="login-titulo"
+    >
+      Ingresa a tu cuenta
+    </h2>
+    <form
+      aria-labelledby="login-titulo"
+      class="form"
+      novalidate=""
+    >
+      <p
+        class="notice error form-summary"
+        role="alert"
+      >
+        Revisa 2 campos marcados antes de continuar.
+      </p>
+      <div
+        class="field"
+      >
+        <label
+          for="login-email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="login-email-hint login-email-error"
+          aria-invalid="true"
+          autocomplete="username"
+          class="input is-invalid"
+          id="login-email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-email-hint"
+        >
+          Prueba: cliente@bocado.cl
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-email-error"
+        >
+          El correo es un dato obligatorio.
+        </span>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="login-password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="login-password-hint login-password-error"
+          aria-invalid="true"
+          autocomplete="current-password"
+          class="input is-invalid"
+          id="login-password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-password-hint"
+        >
+          Prueba: PolarCliente#26
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-password-error"
+        >
+          La contraseña es un dato obligatorio.
+        </span>
+      </div>
+      <button
+        class="btn"
+      >
+        Ingresar
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+      >
+        Continuar con Google
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿No tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/registro"
+      >
+        Crear cuenta
+      </a>
+    </p>
+    <p
+      class="muted"
+    >
+      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del inicio de sesión > 3. login con credenciales incorrectas 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Iniciar sesión
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU003
+    </span>
+  </div>
+  <section
+    aria-labelledby="login-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="login-titulo"
+    >
+      Ingresa a tu cuenta
+    </h2>
+    <form
+      aria-labelledby="login-titulo"
+      class="form"
+      novalidate=""
+    >
+      <p
+        class="notice error form-summary"
+        role="alert"
+      >
+        Correo o contraseña incorrectos.
+      </p>
+      <div
+        class="field"
+      >
+        <label
+          for="login-email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="login-email-hint login-email-error"
+          aria-invalid="false"
+          autocomplete="username"
+          class="input is-valid"
+          id="login-email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value="cliente@bocado.cl"
+        />
+        <small
+          class="hint"
+          id="login-email-hint"
+        >
+          Prueba: cliente@bocado.cl
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="login-password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="login-password-hint login-password-error"
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="input is-valid"
+          id="login-password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value="Equivocada1"
+        />
+        <small
+          class="hint"
+          id="login-password-hint"
+        >
+          Prueba: PolarCliente#26
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-password-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Ingresar
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+      >
+        Continuar con Google
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿No tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/registro"
+      >
+        Crear cuenta
+      </a>
+    </p>
+    <p
+      class="muted"
+    >
+      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del inicio de sesión > 4. login con una sesión ya iniciada 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Iniciar sesión
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU003
+    </span>
+  </div>
+  <p
+    class="notice success"
+    role="status"
+  >
+    Ya iniciaste sesión como 
+    <strong>
+      Ana Pérez
+    </strong>
+     (CLIENTE). 
+    <a
+      class="link"
+      data-discover="true"
+      href="/catalogo"
+    >
+      Continuar
+    </a>
+  </p>
+  <section
+    aria-labelledby="login-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="login-titulo"
+    >
+      Ingresa a tu cuenta
+    </h2>
+    <form
+      aria-labelledby="login-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="field"
+      >
+        <label
+          for="login-email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="login-email-hint login-email-error"
+          aria-invalid="false"
+          autocomplete="username"
+          class="input"
+          id="login-email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-email-hint"
+        >
+          Prueba: cliente@bocado.cl
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="login-password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="login-password-hint login-password-error"
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="input"
+          id="login-password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-password-hint"
+        >
+          Prueba: PolarCliente#26
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-password-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Ingresar
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+      >
+        Continuar con Google
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿No tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/registro"
+      >
+        Crear cuenta
+      </a>
+    </p>
+    <p
+      class="muted"
+    >
+      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del inicio de sesión > 5. login que viene de otra página (?volver=) 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Iniciar sesión
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU003
+    </span>
+  </div>
+  <section
+    aria-labelledby="login-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="login-titulo"
+    >
+      Ingresa a tu cuenta
+    </h2>
+    <form
+      aria-labelledby="login-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="field"
+      >
+        <label
+          for="login-email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="login-email-hint login-email-error"
+          aria-invalid="false"
+          autocomplete="username"
+          class="input"
+          id="login-email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-email-hint"
+        >
+          Prueba: cliente@bocado.cl
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="login-password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="login-password-hint login-password-error"
+          aria-invalid="false"
+          autocomplete="current-password"
+          class="input"
+          id="login-password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="login-password-hint"
+        >
+          Prueba: PolarCliente#26
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="login-password-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Ingresar
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+      >
+        Continuar con Google
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿No tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/registro?volver=%2Fseguimiento"
+      >
+        Crear cuenta
+      </a>
+    </p>
+    <p
+      class="muted"
+    >
+      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del registro > 6. registro vacío con las comunas cargadas 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Crear cuenta
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU005 · HU006
+    </span>
+  </div>
+  <section
+    aria-labelledby="registro-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="registro-titulo"
+    >
+      Tus datos
+    </h2>
+    <form
+      aria-labelledby="registro-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="nombre"
+          >
+            Nombre
+          </label>
+          <input
+            aria-describedby="nombre-hint nombre-error"
+            aria-invalid="false"
+            autocomplete="given-name"
+            class="input"
+            id="nombre"
+            maxlength="30"
+            name="nombre"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="nombre-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="nombre-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="apellido"
+          >
+            Apellido
+          </label>
+          <input
+            aria-describedby="apellido-hint apellido-error"
+            aria-invalid="false"
+            autocomplete="family-name"
+            class="input"
+            id="apellido"
+            maxlength="30"
+            name="apellido"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="apellido-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="apellido-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="rut"
+        >
+          RUT
+        </label>
+        <input
+          aria-describedby="rut-hint rut-error"
+          aria-invalid="false"
+          class="input"
+          id="rut"
+          maxlength="12"
+          name="rut"
+          type="text"
+          value=""
+        />
+        <small
+          class="hint"
+          id="rut-hint"
+        >
+          Con o sin puntos. Ej: 12.345.678-5
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="rut-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="email-hint email-error"
+          aria-invalid="false"
+          autocomplete="email"
+          class="input"
+          id="email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="email-hint"
+        >
+          Debe terminar en .com o .cl (un solo final). Máximo 120 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="telefono"
+        >
+          Teléfono
+        </label>
+        <div
+          class="input-prefix"
+        >
+          <span
+            aria-hidden="true"
+            class="prefix"
+          >
+            +56
+          </span>
+          <input
+            aria-describedby="telefono-hint telefono-error"
+            aria-invalid="false"
+            autocomplete="tel-national"
+            class="input"
+            id="telefono"
+            inputmode="numeric"
+            maxlength="15"
+            name="telefono"
+            placeholder="9 1234 5678"
+            type="tel"
+            value=""
+          />
+        </div>
+        <small
+          class="hint"
+          id="telefono-hint"
+        >
+          El +56 ya está puesto. Escribe los 9 dígitos del celular: 9 1234 5678
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="telefono-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="password-hint password-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password-hint"
+        >
+          Entre 8 y 64 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password-error"
+        />
+      </div>
+      <ul
+        aria-label="Requisitos de la contraseña"
+        class="pw-rules"
+      >
+        <li>
+          8 o más caracteres
+        </li>
+        <li>
+          Una mayúscula
+        </li>
+        <li>
+          Una minúscula
+        </li>
+        <li>
+          Un número
+        </li>
+      </ul>
+      <div
+        class="field"
+      >
+        <label
+          for="password2"
+        >
+          Repite la contraseña
+        </label>
+        <input
+          aria-describedby="password2-hint password2-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password2"
+          maxlength="64"
+          name="password2"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password2-hint"
+        >
+          Debe ser igual a la anterior.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password2-error"
+        />
+      </div>
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="direccion"
+          >
+            Dirección de entrega
+          </label>
+          <input
+            aria-describedby="direccion-hint direccion-error"
+            aria-invalid="false"
+            autocomplete="street-address"
+            class="input"
+            id="direccion"
+            maxlength="100"
+            name="direccion"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="direccion-hint"
+          >
+            Calle y, si tiene, número. Ej: O'Higgins 1234 o Camino a Lota.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="direccion-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="comuna"
+          >
+            Comuna
+          </label>
+          <select
+            aria-describedby="comuna-hint comuna-error"
+            aria-invalid="false"
+            class="select"
+            id="comuna"
+            name="comuna"
+          >
+            <option
+              value=""
+            >
+              Selecciona…
+            </option>
+            <option
+              value="Concepción"
+            >
+              Concepción
+            </option>
+            <option
+              value="Talcahuano"
+            >
+              Talcahuano
+            </option>
+          </select>
+          <small
+            class="hint"
+            id="comuna-hint"
+          >
+            Comunas con despacho.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="comuna-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          class="checkbox"
+        >
+          <input
+            aria-describedby="terminos-error"
+            aria-invalid="false"
+            id="terminos"
+            name="terminos"
+            type="checkbox"
+          />
+           Acepto los términos y la política de privacidad.
+        </label>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="terminos-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Registrarme
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿Ya tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/login"
+      >
+        Inicia sesión
+      </a>
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del registro > 7. registro con errores después de enviar vacío 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Crear cuenta
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU005 · HU006
+    </span>
+  </div>
+  <section
+    aria-labelledby="registro-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="registro-titulo"
+    >
+      Tus datos
+    </h2>
+    <form
+      aria-labelledby="registro-titulo"
+      class="form"
+      novalidate=""
+    >
+      <p
+        class="notice error form-summary"
+        role="alert"
+      >
+        Revisa 10 campos marcados antes de continuar.
+      </p>
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="nombre"
+          >
+            Nombre
+          </label>
+          <input
+            aria-describedby="nombre-hint nombre-error"
+            aria-invalid="true"
+            autocomplete="given-name"
+            class="input is-invalid"
+            id="nombre"
+            maxlength="30"
+            name="nombre"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="nombre-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="nombre-error"
+          >
+            El nombre es un dato obligatorio.
+          </span>
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="apellido"
+          >
+            Apellido
+          </label>
+          <input
+            aria-describedby="apellido-hint apellido-error"
+            aria-invalid="true"
+            autocomplete="family-name"
+            class="input is-invalid"
+            id="apellido"
+            maxlength="30"
+            name="apellido"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="apellido-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="apellido-error"
+          >
+            El apellido es un dato obligatorio.
+          </span>
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="rut"
+        >
+          RUT
+        </label>
+        <input
+          aria-describedby="rut-hint rut-error"
+          aria-invalid="true"
+          class="input is-invalid"
+          id="rut"
+          maxlength="12"
+          name="rut"
+          type="text"
+          value=""
+        />
+        <small
+          class="hint"
+          id="rut-hint"
+        >
+          Con o sin puntos. Ej: 12.345.678-5
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="rut-error"
+        >
+          El RUT es un dato obligatorio.
+        </span>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="email-hint email-error"
+          aria-invalid="true"
+          autocomplete="email"
+          class="input is-invalid"
+          id="email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="email-hint"
+        >
+          Debe terminar en .com o .cl (un solo final). Máximo 120 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="email-error"
+        >
+          El correo es un dato obligatorio.
+        </span>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="telefono"
+        >
+          Teléfono
+        </label>
+        <div
+          class="input-prefix"
+        >
+          <span
+            aria-hidden="true"
+            class="prefix"
+          >
+            +56
+          </span>
+          <input
+            aria-describedby="telefono-hint telefono-error"
+            aria-invalid="true"
+            autocomplete="tel-national"
+            class="input is-invalid"
+            id="telefono"
+            inputmode="numeric"
+            maxlength="15"
+            name="telefono"
+            placeholder="9 1234 5678"
+            type="tel"
+            value=""
+          />
+        </div>
+        <small
+          class="hint"
+          id="telefono-hint"
+        >
+          El +56 ya está puesto. Escribe los 9 dígitos del celular: 9 1234 5678
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="telefono-error"
+        >
+          El teléfono es un dato obligatorio.
+        </span>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="password-hint password-error"
+          aria-invalid="true"
+          autocomplete="new-password"
+          class="input is-invalid"
+          id="password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password-hint"
+        >
+          Entre 8 y 64 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password-error"
+        >
+          La contraseña es un dato obligatorio.
+        </span>
+      </div>
+      <ul
+        aria-label="Requisitos de la contraseña"
+        class="pw-rules"
+      >
+        <li>
+          8 o más caracteres
+        </li>
+        <li>
+          Una mayúscula
+        </li>
+        <li>
+          Una minúscula
+        </li>
+        <li>
+          Un número
+        </li>
+      </ul>
+      <div
+        class="field"
+      >
+        <label
+          for="password2"
+        >
+          Repite la contraseña
+        </label>
+        <input
+          aria-describedby="password2-hint password2-error"
+          aria-invalid="true"
+          autocomplete="new-password"
+          class="input is-invalid"
+          id="password2"
+          maxlength="64"
+          name="password2"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password2-hint"
+        >
+          Debe ser igual a la anterior.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password2-error"
+        >
+          La confirmación es un dato obligatorio.
+        </span>
+      </div>
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="direccion"
+          >
+            Dirección de entrega
+          </label>
+          <input
+            aria-describedby="direccion-hint direccion-error"
+            aria-invalid="true"
+            autocomplete="street-address"
+            class="input is-invalid"
+            id="direccion"
+            maxlength="100"
+            name="direccion"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="direccion-hint"
+          >
+            Calle y, si tiene, número. Ej: O'Higgins 1234 o Camino a Lota.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="direccion-error"
+          >
+            La dirección es un dato obligatorio.
+          </span>
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="comuna"
+          >
+            Comuna
+          </label>
+          <select
+            aria-describedby="comuna-hint comuna-error"
+            aria-invalid="true"
+            class="select is-invalid"
+            id="comuna"
+            name="comuna"
+          >
+            <option
+              value=""
+            >
+              Selecciona…
+            </option>
+            <option
+              value="Concepción"
+            >
+              Concepción
+            </option>
+            <option
+              value="Talcahuano"
+            >
+              Talcahuano
+            </option>
+          </select>
+          <small
+            class="hint"
+            id="comuna-hint"
+          >
+            Comunas con despacho.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="comuna-error"
+          >
+            La comuna es un dato obligatorio.
+          </span>
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          class="checkbox"
+        >
+          <input
+            aria-describedby="terminos-error"
+            aria-invalid="true"
+            id="terminos"
+            name="terminos"
+            type="checkbox"
+          />
+           Acepto los términos y la política de privacidad.
+        </label>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="terminos-error"
+        >
+          Debes aceptar los términos es un dato obligatorio.
+        </span>
+      </div>
+      <button
+        class="btn"
+      >
+        Registrarme
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿Ya tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/login"
+      >
+        Inicia sesión
+      </a>
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del registro > 8. registro con teléfono formateado y contraseña que cumple los requisitos 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Crear cuenta
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU005 · HU006
+    </span>
+  </div>
+  <section
+    aria-labelledby="registro-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="registro-titulo"
+    >
+      Tus datos
+    </h2>
+    <form
+      aria-labelledby="registro-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="nombre"
+          >
+            Nombre
+          </label>
+          <input
+            aria-describedby="nombre-hint nombre-error"
+            aria-invalid="false"
+            autocomplete="given-name"
+            class="input"
+            id="nombre"
+            maxlength="30"
+            name="nombre"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="nombre-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="nombre-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="apellido"
+          >
+            Apellido
+          </label>
+          <input
+            aria-describedby="apellido-hint apellido-error"
+            aria-invalid="false"
+            autocomplete="family-name"
+            class="input"
+            id="apellido"
+            maxlength="30"
+            name="apellido"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="apellido-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="apellido-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="rut"
+        >
+          RUT
+        </label>
+        <input
+          aria-describedby="rut-hint rut-error"
+          aria-invalid="false"
+          class="input"
+          id="rut"
+          maxlength="12"
+          name="rut"
+          type="text"
+          value=""
+        />
+        <small
+          class="hint"
+          id="rut-hint"
+        >
+          Con o sin puntos. Ej: 12.345.678-5
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="rut-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="email-hint email-error"
+          aria-invalid="false"
+          autocomplete="email"
+          class="input"
+          id="email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="email-hint"
+        >
+          Debe terminar en .com o .cl (un solo final). Máximo 120 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="telefono"
+        >
+          Teléfono
+        </label>
+        <div
+          class="input-prefix"
+        >
+          <span
+            aria-hidden="true"
+            class="prefix"
+          >
+            +56
+          </span>
+          <input
+            aria-describedby="telefono-hint telefono-error"
+            aria-invalid="false"
+            autocomplete="tel-national"
+            class="input is-valid"
+            id="telefono"
+            inputmode="numeric"
+            maxlength="15"
+            name="telefono"
+            placeholder="9 1234 5678"
+            type="tel"
+            value="9 1234 5678"
+          />
+        </div>
+        <small
+          class="hint"
+          id="telefono-hint"
+        >
+          El +56 ya está puesto. Escribe los 9 dígitos del celular: 9 1234 5678
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="telefono-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="password-hint password-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value="Bocado2026"
+        />
+        <small
+          class="hint"
+          id="password-hint"
+        >
+          Entre 8 y 64 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password-error"
+        />
+      </div>
+      <ul
+        aria-label="Requisitos de la contraseña"
+        class="pw-rules"
+      >
+        <li
+          class="ok"
+        >
+          8 o más caracteres
+        </li>
+        <li
+          class="ok"
+        >
+          Una mayúscula
+        </li>
+        <li
+          class="ok"
+        >
+          Una minúscula
+        </li>
+        <li
+          class="ok"
+        >
+          Un número
+        </li>
+      </ul>
+      <div
+        class="field"
+      >
+        <label
+          for="password2"
+        >
+          Repite la contraseña
+        </label>
+        <input
+          aria-describedby="password2-hint password2-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password2"
+          maxlength="64"
+          name="password2"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password2-hint"
+        >
+          Debe ser igual a la anterior.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password2-error"
+        />
+      </div>
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="direccion"
+          >
+            Dirección de entrega
+          </label>
+          <input
+            aria-describedby="direccion-hint direccion-error"
+            aria-invalid="false"
+            autocomplete="street-address"
+            class="input"
+            id="direccion"
+            maxlength="100"
+            name="direccion"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="direccion-hint"
+          >
+            Calle y, si tiene, número. Ej: O'Higgins 1234 o Camino a Lota.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="direccion-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="comuna"
+          >
+            Comuna
+          </label>
+          <select
+            aria-describedby="comuna-hint comuna-error"
+            aria-invalid="false"
+            class="select"
+            id="comuna"
+            name="comuna"
+          >
+            <option
+              value=""
+            >
+              Selecciona…
+            </option>
+            <option
+              value="Concepción"
+            >
+              Concepción
+            </option>
+            <option
+              value="Talcahuano"
+            >
+              Talcahuano
+            </option>
+          </select>
+          <small
+            class="hint"
+            id="comuna-hint"
+          >
+            Comunas con despacho.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="comuna-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          class="checkbox"
+        >
+          <input
+            aria-describedby="terminos-error"
+            aria-invalid="false"
+            id="terminos"
+            name="terminos"
+            type="checkbox"
+          />
+           Acepto los términos y la política de privacidad.
+        </label>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="terminos-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Registrarme
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿Ya tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/login"
+      >
+        Inicia sesión
+      </a>
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del registro > 9. registro con una sesión ya iniciada 1`] = `
+<DocumentFragment>
+  <div
+    class="section-title"
+  >
+    <h1>
+      Crear cuenta
+    </h1>
+    <span
+      class="tag"
+    >
+      HU001 · HU005 · HU006
+    </span>
+  </div>
+  <p
+    class="notice success"
+    role="status"
+  >
+    Ya iniciaste sesión como 
+    <strong>
+      Ana Pérez
+    </strong>
+     (ADMIN). 
+    <a
+      class="link"
+      data-discover="true"
+      href="/admin"
+    >
+      Continuar
+    </a>
+  </p>
+  <section
+    aria-labelledby="registro-titulo"
+    class="card auth-card"
+  >
+    <h2
+      id="registro-titulo"
+    >
+      Tus datos
+    </h2>
+    <form
+      aria-labelledby="registro-titulo"
+      class="form"
+      novalidate=""
+    >
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="nombre"
+          >
+            Nombre
+          </label>
+          <input
+            aria-describedby="nombre-hint nombre-error"
+            aria-invalid="false"
+            autocomplete="given-name"
+            class="input"
+            id="nombre"
+            maxlength="30"
+            name="nombre"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="nombre-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="nombre-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="apellido"
+          >
+            Apellido
+          </label>
+          <input
+            aria-describedby="apellido-hint apellido-error"
+            aria-invalid="false"
+            autocomplete="family-name"
+            class="input"
+            id="apellido"
+            maxlength="30"
+            name="apellido"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="apellido-hint"
+          >
+            2 a 30 letras.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="apellido-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="rut"
+        >
+          RUT
+        </label>
+        <input
+          aria-describedby="rut-hint rut-error"
+          aria-invalid="false"
+          class="input"
+          id="rut"
+          maxlength="12"
+          name="rut"
+          type="text"
+          value=""
+        />
+        <small
+          class="hint"
+          id="rut-hint"
+        >
+          Con o sin puntos. Ej: 12.345.678-5
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="rut-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="email"
+        >
+          Correo
+        </label>
+        <input
+          aria-describedby="email-hint email-error"
+          aria-invalid="false"
+          autocomplete="email"
+          class="input"
+          id="email"
+          maxlength="120"
+          name="email"
+          type="email"
+          value=""
+        />
+        <small
+          class="hint"
+          id="email-hint"
+        >
+          Debe terminar en .com o .cl (un solo final). Máximo 120 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="email-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="telefono"
+        >
+          Teléfono
+        </label>
+        <div
+          class="input-prefix"
+        >
+          <span
+            aria-hidden="true"
+            class="prefix"
+          >
+            +56
+          </span>
+          <input
+            aria-describedby="telefono-hint telefono-error"
+            aria-invalid="false"
+            autocomplete="tel-national"
+            class="input"
+            id="telefono"
+            inputmode="numeric"
+            maxlength="15"
+            name="telefono"
+            placeholder="9 1234 5678"
+            type="tel"
+            value=""
+          />
+        </div>
+        <small
+          class="hint"
+          id="telefono-hint"
+        >
+          El +56 ya está puesto. Escribe los 9 dígitos del celular: 9 1234 5678
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="telefono-error"
+        />
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          for="password"
+        >
+          Contraseña
+        </label>
+        <input
+          aria-describedby="password-hint password-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password"
+          maxlength="64"
+          name="password"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password-hint"
+        >
+          Entre 8 y 64 caracteres.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password-error"
+        />
+      </div>
+      <ul
+        aria-label="Requisitos de la contraseña"
+        class="pw-rules"
+      >
+        <li>
+          8 o más caracteres
+        </li>
+        <li>
+          Una mayúscula
+        </li>
+        <li>
+          Una minúscula
+        </li>
+        <li>
+          Un número
+        </li>
+      </ul>
+      <div
+        class="field"
+      >
+        <label
+          for="password2"
+        >
+          Repite la contraseña
+        </label>
+        <input
+          aria-describedby="password2-hint password2-error"
+          aria-invalid="false"
+          autocomplete="new-password"
+          class="input"
+          id="password2"
+          maxlength="64"
+          name="password2"
+          type="password"
+          value=""
+        />
+        <small
+          class="hint"
+          id="password2-hint"
+        >
+          Debe ser igual a la anterior.
+        </small>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="password2-error"
+        />
+      </div>
+      <div
+        class="two"
+      >
+        <div
+          class="field"
+        >
+          <label
+            for="direccion"
+          >
+            Dirección de entrega
+          </label>
+          <input
+            aria-describedby="direccion-hint direccion-error"
+            aria-invalid="false"
+            autocomplete="street-address"
+            class="input"
+            id="direccion"
+            maxlength="100"
+            name="direccion"
+            type="text"
+            value=""
+          />
+          <small
+            class="hint"
+            id="direccion-hint"
+          >
+            Calle y, si tiene, número. Ej: O'Higgins 1234 o Camino a Lota.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="direccion-error"
+          />
+        </div>
+        <div
+          class="field"
+        >
+          <label
+            for="comuna"
+          >
+            Comuna
+          </label>
+          <select
+            aria-describedby="comuna-hint comuna-error"
+            aria-invalid="false"
+            class="select"
+            id="comuna"
+            name="comuna"
+          >
+            <option
+              value=""
+            >
+              Selecciona…
+            </option>
+            <option
+              value="Concepción"
+            >
+              Concepción
+            </option>
+            <option
+              value="Talcahuano"
+            >
+              Talcahuano
+            </option>
+          </select>
+          <small
+            class="hint"
+            id="comuna-hint"
+          >
+            Comunas con despacho.
+          </small>
+          <span
+            aria-live="polite"
+            class="error-message"
+            id="comuna-error"
+          />
+        </div>
+      </div>
+      <div
+        class="field"
+      >
+        <label
+          class="checkbox"
+        >
+          <input
+            aria-describedby="terminos-error"
+            aria-invalid="false"
+            id="terminos"
+            name="terminos"
+            type="checkbox"
+          />
+           Acepto los términos y la política de privacidad.
+        </label>
+        <span
+          aria-live="polite"
+          class="error-message"
+          id="terminos-error"
+        />
+      </div>
+      <button
+        class="btn"
+      >
+        Registrarme
+      </button>
+    </form>
+    <p
+      class="muted"
+    >
+      ¿Ya tienes cuenta? 
+      <a
+        class="link"
+        data-discover="true"
+        href="/login"
+      >
+        Inicia sesión
+      </a>
+    </p>
+  </section>
+</DocumentFragment>
+`;
+
+exports[`Snapshots del registro > 10. campo del formulario con mensaje de error (FormField) 1`] = `
+<DocumentFragment>
+  <div
+    class="field"
+  >
+    <label
+      for="telefono"
+    >
+      Teléfono
+    </label>
+    <input
+      aria-invalid="true"
+      class="input is-invalid"
+      id="telefono"
+    />
+    <small
+      class="hint"
+      id="telefono-hint"
+    >
+      Escribe los 9 dígitos
+    </small>
+    <span
+      aria-live="polite"
+      class="error-message"
+      id="telefono-error"
+    >
+      El celular debe empezar con 9.
+    </span>
+  </div>
+</DocumentFragment>
+`;

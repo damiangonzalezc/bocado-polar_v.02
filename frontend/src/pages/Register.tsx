@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useForm } from '../hooks/useForm';
 import { useToast } from '../hooks/useToast';
 import { useApi } from '../hooks/useApi';
-import ValidationService from '../services/validationService';
+import ValidationService, { LIMITES, PREFIJO_TELEFONO } from '../services/validationService';
 import ConfigService from '../services/configService';
 import { erroresDeCampo, mensajeError } from '../services/apiClient';
 import NavigationService from '../services/navigationService';
@@ -36,11 +36,11 @@ const Register: React.FC = () => {
             nombre: { reglas: [V.requerido('El nombre'), V.texto(2, 30)] },
             apellido: { reglas: [V.requerido('El apellido'), V.texto(2, 30)] },
             rut: { reglas: [V.requerido('El RUT'), V.rut()], formato: V.formatearRut.bind(V) },
-            email: { reglas: [V.requerido('El correo'), V.email()] },
-            telefono: { reglas: [V.requerido('El teléfono'), V.telefono()] },
-            password: { reglas: [V.requerido('La contraseña'), V.password()] },
+            email: { reglas: [V.requerido('El correo'), V.maximo(LIMITES.email), V.email()] },
+            telefono: { reglas: [V.requerido('El teléfono'), V.celular()], formato: V.formatearCelular, formatoEnVivo: true },
+            password: { reglas: [V.requerido('La contraseña'), V.maximo(LIMITES.passwordMax), V.password()] },
             password2: { reglas: [V.requerido('La confirmación'), V.coincide('password')] },
-            direccion: { reglas: [V.requerido('La dirección'), V.direccion()] },
+            direccion: { reglas: [V.requerido('La dirección'), V.maximo(LIMITES.direccion), V.direccion()] },
             comuna: { reglas: [V.requerido('La comuna')] },
             terminos: { reglas: [V.requerido('Debes aceptar los términos')] },
         },
@@ -61,7 +61,7 @@ const Register: React.FC = () => {
                     apellido: v.apellido.trim(),
                     email: v.email.trim().toLowerCase(),
                     password: v.password,
-                    telefono: v.telefono.trim(),
+                    telefono: V.telefonoParaApi(v.telefono),
                     rut: V.rutParaApi(v.rut),
                 },
                 { alias: 'Casa', calle: v.direccion.trim(), comuna: v.comuna },
@@ -93,23 +93,26 @@ const Register: React.FC = () => {
                     <FormSummary mensaje={reg.resumen} />
                     <div className="two">
                         <FormField id="nombre" label="Nombre" hint="2 a 30 letras." error={reg.errores.nombre}>
-                            <input {...reg.campo('nombre')} type="text" maxLength={30} autoComplete="given-name" />
+                            <input {...reg.campo('nombre')} type="text" maxLength={LIMITES.nombre} autoComplete="given-name" />
                         </FormField>
                         <FormField id="apellido" label="Apellido" hint="2 a 30 letras." error={reg.errores.apellido}>
-                            <input {...reg.campo('apellido')} type="text" maxLength={30} autoComplete="family-name" />
+                            <input {...reg.campo('apellido')} type="text" maxLength={LIMITES.apellido} autoComplete="family-name" />
                         </FormField>
                     </div>
                     <FormField id="rut" label="RUT" hint="Con o sin puntos. Ej: 12.345.678-5" error={reg.errores.rut}>
-                        <input {...reg.campo('rut')} type="text" maxLength={12} />
+                        <input {...reg.campo('rut')} type="text" maxLength={LIMITES.rut} />
                     </FormField>
-                    <FormField id="email" label="Correo" hint="Debe terminar en .com o .cl (un solo final). Lo usarás para iniciar sesión." error={reg.errores.email}>
-                        <input {...reg.campo('email')} type="email" autoComplete="email" />
+                    <FormField id="email" label="Correo" hint="Debe terminar en .com o .cl (un solo final). Máximo 120 caracteres." error={reg.errores.email}>
+                        <input {...reg.campo('email')} type="email" maxLength={LIMITES.email} autoComplete="email" />
                     </FormField>
-                    <FormField id="telefono" label="Teléfono" hint="Celular chileno: +56 9 1234 5678" error={reg.errores.telefono}>
-                        <input {...reg.campo('telefono')} type="tel" autoComplete="tel" />
+                    <FormField id="telefono" label="Teléfono" hint="El +56 ya está puesto. Escribe los 9 dígitos del celular: 9 1234 5678" error={reg.errores.telefono}>
+                        <div className="input-prefix">
+                            <span className="prefix" aria-hidden="true">{PREFIJO_TELEFONO}</span>
+                            <input {...reg.campo('telefono')} type="tel" inputMode="numeric" maxLength={LIMITES.telefonoPegado} placeholder="9 1234 5678" autoComplete="tel-national" />
+                        </div>
                     </FormField>
-                    <FormField id="password" label="Contraseña" hint="Mínimo 8 caracteres." error={reg.errores.password}>
-                        <input {...reg.campo('password')} type="password" autoComplete="new-password" />
+                    <FormField id="password" label="Contraseña" hint="Entre 8 y 64 caracteres." error={reg.errores.password}>
+                        <input {...reg.campo('password')} type="password" maxLength={LIMITES.passwordMax} autoComplete="new-password" />
                     </FormField>
                     <ul className="pw-rules" aria-label="Requisitos de la contraseña">
                         {REGLAS_PW.map((r) => (
@@ -117,11 +120,11 @@ const Register: React.FC = () => {
                         ))}
                     </ul>
                     <FormField id="password2" label="Repite la contraseña" hint="Debe ser igual a la anterior." error={reg.errores.password2}>
-                        <input {...reg.campo('password2')} type="password" autoComplete="new-password" />
+                        <input {...reg.campo('password2')} type="password" maxLength={LIMITES.passwordMax} autoComplete="new-password" />
                     </FormField>
                     <div className="two">
                         <FormField id="direccion" label="Dirección de entrega" hint="Calle y, si tiene, número. Ej: O'Higgins 1234 o Camino a Lota." error={reg.errores.direccion}>
-                            <input {...reg.campo('direccion')} type="text" autoComplete="street-address" />
+                            <input {...reg.campo('direccion')} type="text" maxLength={LIMITES.direccion} autoComplete="street-address" />
                         </FormField>
                         <FormField id="comuna" label="Comuna" hint="Comunas con despacho." error={reg.errores.comuna}>
                             <select {...reg.campo('comuna', 'select')}>

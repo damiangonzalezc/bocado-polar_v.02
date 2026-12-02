@@ -48,12 +48,12 @@ public class DataLoader implements CommandLineRunner {
             Categoria mariscos = categoriaRepository.findByNombreIgnoreCase("Mariscos").orElseThrow();
             Categoria congelados = categoriaRepository.findByNombreIgnoreCase("Congelados").orElseThrow();
             productoRepository.saveAll(List.of(
-                    p("SAL-001", "Salmón Premium", pescados, 12990, 8900, "img/prod-salmon.svg", "Chiloé", "Pescado", 4.5, 38, "BOCADO Polar", "Caja 5 kg", "Grande"),
-                    p("REI-002", "Filete de Reineta", pescados, 8990, 5900, "img/prod-reineta.svg", "Talcahuano", "Pescado", 4.0, 21, "Pesca Sur", "Bolsa 1 kg", "Mediano"),
-                    p("CAM-003", "Camarón Pelado", mariscos, 10990, 7400, "img/prod-camaron.svg", "Coquimbo", "Crustáceos", 4.5, 33, "BOCADO Polar", "Bolsa 1 kg", "Mediano"),
-                    p("PUL-004", "Pulpo Cocido", mariscos, 14990, 10200, "img/prod-pulpo.svg", "Lebu", "Moluscos", 3.5, 12, "Pesca Sur", "Caja 5 kg", "Grande"),
-                    p("MER-005", "Merluza Austral", pescados, 6990, 4300, "img/prod-merluza.svg", "Aysén", "Pescado", 4.0, 27, "Pesca Sur", "Caja 12,5 kg", "Mediano"),
-                    p("MIX-006", "Mix Mariscos", congelados, 11990, 8100, "img/prod-mix.svg", "Biobío", "Crustáceos, moluscos", 3.0, 9, "BOCADO Polar", "Bolsa 1 kg", "Pequeño")));
+                    p("SAL-001", "Salmón Premium", pescados, 12990, 8900, "img/prod-salmon.jpg", "Chiloé", "Pescado", 4.5, 38, "BOCADO Polar", "Caja 5 kg", "Grande"),
+                    p("REI-002", "Filete de Reineta", pescados, 8990, 5900, "img/prod-reineta.jpg", "Talcahuano", "Pescado", 4.0, 21, "Pesca Sur", "Bolsa 1 kg", "Mediano"),
+                    p("CAM-003", "Camarón Pelado", mariscos, 10990, 7400, "img/prod-camaron.jpg", "Coquimbo", "Crustáceos", 4.5, 33, "BOCADO Polar", "Bolsa 1 kg", "Mediano"),
+                    p("PUL-004", "Pulpo Cocido", mariscos, 14990, 10200, "img/prod-pulpo.jpg", "Lebu", "Moluscos", 3.5, 12, "Pesca Sur", "Caja 5 kg", "Grande"),
+                    p("MER-005", "Merluza Austral", pescados, 6990, 4300, "img/prod-merluza.jpg", "Aysén", "Pescado", 4.0, 27, "Pesca Sur", "Caja 12,5 kg", "Mediano"),
+                    p("MIX-006", "Mix Mariscos", congelados, 11990, 8100, "img/prod-mix.jpg", "Biobío", "Crustáceos, moluscos", 3.0, 9, "BOCADO Polar", "Bolsa 1 kg", "Pequeño")));
             log.info("ms-catalogo: productos de ejemplo creados");
         }
     }

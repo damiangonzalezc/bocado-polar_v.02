@@ -8,7 +8,7 @@ import FormSummary from '../components/FormSummary';
 import { useAuth } from '../hooks/useAuth';
 import { useForm } from '../hooks/useForm';
 import { useToast } from '../hooks/useToast';
-import ValidationService from '../services/validationService';
+import ValidationService, { LIMITES } from '../services/validationService';
 import { mensajeError } from '../services/apiClient';
 import NavigationService from '../services/navigationService';
 
@@ -23,8 +23,8 @@ const Login: React.FC = () => {
 
     const log = useForm(
         {
-            email: { reglas: [V.requerido('El correo'), V.email()] },
-            password: { reglas: [V.requerido('La contraseña')] },
+            email: { reglas: [V.requerido('El correo'), V.maximo(LIMITES.email), V.email()] },
+            password: { reglas: [V.requerido('La contraseña'), V.maximo(LIMITES.passwordMax)] },
         },
         { email: '', password: '' },
         'login-',
@@ -62,10 +62,10 @@ const Login: React.FC = () => {
                 <form className="form" aria-labelledby="login-titulo" noValidate onSubmit={ingresar}>
                     <FormSummary mensaje={log.resumen} />
                     <FormField id="login-email" label="Correo" hint="Prueba: cliente@bocado.cl" error={log.errores.email}>
-                        <input {...log.campo('email')} type="email" autoComplete="username" />
+                        <input {...log.campo('email')} type="email" maxLength={LIMITES.email} autoComplete="username" />
                     </FormField>
                     <FormField id="login-password" label="Contraseña" hint="Prueba: PolarCliente#26" error={log.errores.password}>
-                        <input {...log.campo('password')} type="password" autoComplete="current-password" />
+                        <input {...log.campo('password')} type="password" maxLength={LIMITES.passwordMax} autoComplete="current-password" />
                     </FormField>
                     <button className="btn" disabled={enviandoL}>{enviandoL ? 'Ingresando…' : 'Ingresar'}</button>
                     <button type="button" className="btn secondary" onClick={() => mostrar('El inicio con Google (HU002) aún no está disponible.', 'error')}>

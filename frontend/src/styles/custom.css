@@ -505,3 +505,28 @@ figcaption { color: var(--c-muted); font-size: .9rem; margin-top: 8px; text-alig
 .input-group .input {
   flex: 1;
 }
+
+/* Teléfono con +56 fijo (registro) */
+.input-prefix {
+  display: flex;
+  align-items: stretch;
+}
+
+.input-prefix .prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--c-input-border);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.input-prefix .input {
+  flex: 1;
+  min-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}

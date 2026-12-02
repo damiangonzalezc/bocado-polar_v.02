@@ -14,5 +14,19 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/tests/setupTests.ts',
     css: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      // Cobertura del registro y del inicio de sesión
+      include: [
+        'src/pages/Login.tsx',
+        'src/pages/Register.tsx',
+        'src/services/validationService.ts',
+        'src/services/navigationService.ts',
+        'src/hooks/useForm.ts',
+        'src/components/FormField.tsx',
+        'src/components/FormSummary.tsx',
+      ],
+    },
   },
 })

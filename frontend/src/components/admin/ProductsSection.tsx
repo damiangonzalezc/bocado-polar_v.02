@@ -131,7 +131,7 @@ const ProductsSection: React.FC = () => {
                         <FormField id="prod-precioKg" label="Precio por kg (CLP)" error={form.errores.precioKg}><input {...form.campo('precioKg')} type="number" min={1} /></FormField>
                         <FormField id="prod-costoKg" label="Costo por kg (CLP)" error={form.errores.costoKg}><input {...form.campo('costoKg')} type="number" min={0} /></FormField>
                         <FormField id="prod-alergenos" label="Alérgenos" error={form.errores.alergenos}><input {...form.campo('alergenos')} /></FormField>
-                        <FormField id="prod-imagen" label="Imagen" hint="Ej: img/prod-salmon.svg o una URL" error={form.errores.imagen}><input {...form.campo('imagen')} /></FormField>
+                        <FormField id="prod-imagen" label="Imagen" hint="Ej: img/prod-salmon.jpg o una URL" error={form.errores.imagen}><input {...form.campo('imagen')} /></FormField>
                     </div>
                     <FormField id="prod-descripcion" label="Descripción" error={form.errores.descripcion}>
                         <textarea {...form.campo('descripcion')} className={`${form.clase('descripcion')} textarea`} />

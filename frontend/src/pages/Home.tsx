@@ -42,7 +42,7 @@ const Home: React.FC = () => {
                         {!usuario && <Link className="btn secondary" to="/registro">Crear cuenta</Link>}
                     </div>
                 </div>
-                <img src="/img/hero.svg" alt="Ilustración de un salmón sobre olas" width={520} height={340} />
+                <img src="/img/hero.webp" alt="Salmón entero sobre hielo" width={741} height={457} />
             </section>
 
             <section aria-labelledby="flujo-titulo">

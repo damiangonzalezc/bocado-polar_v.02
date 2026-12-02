@@ -1,0 +1,63 @@
+
+up to date, audited 147 packages in 9s
+
+31 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   @swc/core@1.16.22 (postinstall: node postinstall.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[vite:react-swc] We recommend switching to `@vitejs/plugin-react` for improved performance as no swc plugins are used. More information at https://vite.dev/rolldown
+
+ RUN  v5.1.0 C:/Users/saver/OneDrive/Escritorio/F/bocado-polar/frontend
+      Coverage enabled with v8
+
+ ✓ src/tests/cobertura/validacionesAuth.test.ts (10 tests) 19ms
+ ✓ src/tests/snapshots/LoginRegistro.snapshot.test.tsx (10 tests) 1876ms
+   ✓ Snapshots del inicio de sesión (5)
+     ✓ 3. login con credenciales incorrectas 620ms
+   ✓ Snapshots del registro (5)
+     ✓ 8. registro con teléfono formateado y contraseña que cumple los requisitos 494ms
+ ✓ src/tests/unitarias/LoginRegistro.test.tsx (10 tests) 5384ms
+   ✓ Login (5)
+     ✓ 1. muestra los campos obligatorios al enviar el formulario vacío 303ms
+     ✓ 2. rechaza un correo que no termina en .com o .cl 334ms
+     ✓ 3. inicia sesión como cliente y lo lleva al catálogo 586ms
+     ✓ 4. lleva al administrador al panel /admin 581ms
+     ✓ 5. muestra un aviso cuando el correo o la contraseña son incorrectos 606ms
+   ✓ Registro (5)
+     ✓ 8. avisa cuando las contraseñas no coinciden 385ms
+     ✓ 9. limita los caracteres de cada campo 528ms
+     ✓ 10. crea la cuenta y envía el teléfono con +56 y el RUT sin puntos 1577ms
+
+  Snapshots  10 written
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  19:17:21
+   Duration  16.98s (environment 52%, tests 20%, setup 13%, import 11%, transform 3%, worker 2%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   67.47 |       60 |   77.14 |   70.81 |                   
+ components        |     100 |     92.3 |     100 |     100 |                   
+  FormField.tsx    |     100 |     90.9 |     100 |     100 | 26                
+  FormSummary.tsx  |     100 |      100 |     100 |     100 |                   
+ hooks             |   78.26 |    73.33 |   73.07 |   83.33 |                   
+  useForm.ts       |   78.26 |    73.33 |   73.07 |   83.33 | ...28-135,141-144 
+ pages             |      96 |    96.15 |    87.5 |   95.74 |                   
+  Login.tsx        |   95.45 |      100 |   66.66 |   95.23 | 71                
+  Register.tsx     |   96.42 |    92.85 |     100 |   96.15 | 72                
+ services          |   53.55 |    49.25 |   76.81 |   54.47 |                   
+  ...ionService.ts |     100 |      100 |     100 |     100 |                   
+  ...ionService.ts |   51.97 |    46.87 |   76.11 |   53.07 | ...93,206,247-331 
+-------------------|---------|----------|---------|---------|-------------------
+FIN 
