@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,6 +25,7 @@ import cl.bocadopolar.reparto.dto.RepartoDtos.IncidenciaRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.IniciarTurnoRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.PreferenciasRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.RepartidorRequest;
+import cl.bocadopolar.reparto.dto.RepartoDtos.RepartidorUpdateRequest;
 import cl.bocadopolar.reparto.model.CalificacionRepartidor;
 import cl.bocadopolar.reparto.model.CierreCaja;
 import cl.bocadopolar.reparto.model.Disponibilidad;
@@ -57,6 +59,11 @@ public class RepartoController {
     @PostMapping("/repartidores")
     public ResponseEntity<Repartidor> registrar(@Valid @RequestBody RepartidorRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.registrar(req));
+    }
+
+    @PutMapping("/repartidores/{id}")
+    public Repartidor actualizar(@PathVariable("id") Long id, @Valid @RequestBody RepartidorUpdateRequest req) {
+        return service.actualizar(id, req);
     }
 
     @PatchMapping("/repartidores/{id}/disponibilidad")

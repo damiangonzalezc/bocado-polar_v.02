@@ -1,63 +1,70 @@
-// components/admin/MarketingSection.tsx · Cupones y rescate de carritos abandonados (ms-marketing)
+// components/admin/MarketingSection.tsx · Cupones, canales y rescate de carritos abandonados (ms-marketing)
 
 import React, { useState } from 'react';
 import Loader from '../Loader';
-import ErrorNotice from '../ErrorNotice';
-import FormField from '../FormField';
-import FormSummary from '../FormSummary';
+import Paginador from '../Paginador';
+import CrudTable from './CrudTable';
+import type { CampoForm } from './FormDialog';
 import { useApi } from '../../hooks/useApi';
-import { useForm } from '../../hooks/useForm';
+import { usePaginacion } from '../../hooks/usePaginacion';
 import { useToast } from '../../hooks/useToast';
 import MarketingService from '../../services/marketingService';
 import ValidationService from '../../services/validationService';
 import FormatService from '../../services/formatService';
-import { erroresDeCampo, mensajeError } from '../../services/apiClient';
-import type { TipoDescuento } from '../../types';
+import { mensajeError } from '../../services/apiClient';
+import type { CanalData, Cupon, CuponData, TipoDescuento } from '../../types';
+
+const V = ValidationService;
+
+const CAMPOS_CUPON: CampoForm[] = [
+    { nombre: 'codigo', etiqueta: 'Código', reglas: [V.requerido('El código'), V.codigoCupon()], formato: (v) => v.trim().toUpperCase(), ayuda: '4 a 16 letras o números, sin espacios.', atributos: { maxLength: 16 } },
+    {
+        nombre: 'tipo', etiqueta: 'Tipo de descuento', tipo: 'select', reglas: [V.requerido('El tipo')],
+        opciones: [{ valor: 'PORCENTAJE', texto: 'Porcentaje (%)' }, { valor: 'MONTO_FIJO', texto: 'Monto fijo (CLP)' }],
+    },
+    {
+        nombre: 'valor', etiqueta: 'Descuento', tipo: 'number', atributos: { min: 1 },
+        reglas: [V.requerido('El descuento'), (v, vals) => (vals.tipo === 'PORCENTAJE' ? V.rango(1, 100, '%')(v, vals) : V.rango(1, 1000000, 'CLP')(v, vals))],
+        ayuda: 'Porcentaje: 1 a 100. Monto fijo: en pesos.',
+    },
+    { nombre: 'compraMinima', etiqueta: 'Compra mínima (CLP)', tipo: 'number', reglas: [V.rango(0, 10000000, 'CLP')], atributos: { min: 0 } },
+    { nombre: 'limiteUsos', etiqueta: 'Límite de usos', tipo: 'number', reglas: [V.requerido('El límite de usos'), V.entero(1, 100000)], atributos: { min: 1 } },
+    { nombre: 'limitePorCliente', etiqueta: 'Usos por cliente', tipo: 'number', reglas: [V.requerido('Los usos por cliente'), V.entero(1, 100)], atributos: { min: 1 } },
+    { nombre: 'vence', etiqueta: 'Vence', tipo: 'date', reglas: [V.requerido('El vencimiento'), V.fechaFutura()], atributos: { min: FormatService.fechaEnDias(0) } },
+    { nombre: 'activo', etiqueta: 'Cupón activo (se puede usar en el checkout)', tipo: 'checkbox' },
+];
+
+const CAMPOS_CANAL: CampoForm[] = [
+    { nombre: 'canal', etiqueta: 'Canal', reglas: [V.requerido('El canal'), V.largo(2, 40)], ayuda: 'Ej: Instagram, Google, Correo.', atributos: { maxLength: 40 } },
+    { nombre: 'visitas', etiqueta: 'Visitas', tipo: 'number', reglas: [V.entero(0, 100000000)], atributos: { min: 0 } },
+    { nombre: 'pedidos', etiqueta: 'Pedidos', tipo: 'number', reglas: [V.entero(0, 10000000)], atributos: { min: 0 } },
+    { nombre: 'ingresos', etiqueta: 'Ingresos (CLP)', tipo: 'number', reglas: [V.rango(0, 100000000000, 'CLP')], atributos: { min: 0 } },
+];
+
+const aCupon = (v: Record<string, string>): CuponData => ({
+    codigo: v.codigo.trim().toUpperCase(),
+    tipo: v.tipo as TipoDescuento,
+    valor: V.numero(v.valor),
+    compraMinima: V.numero(v.compraMinima || '0'),
+    limiteUsos: Number(v.limiteUsos),
+    limitePorCliente: Number(v.limitePorCliente || '1'),
+    activo: v.activo === '1',
+    vence: v.vence,
+});
+
+const aCanal = (v: Record<string, string>): CanalData => ({
+    canal: v.canal.trim(),
+    visitas: Number(v.visitas || '0'),
+    pedidos: Number(v.pedidos || '0'),
+    ingresos: V.numero(v.ingresos || '0'),
+});
 
 const MarketingSection: React.FC = () => {
     const { mostrar } = useToast();
     const cupones = useApi(() => MarketingService.cupones());
+    const canales = useApi(() => MarketingService.canales());
     const abandonados = useApi(() => MarketingService.abandonados());
     const [cuponRescate, setCuponRescate] = useState<Record<number, string>>({});
-    const V = ValidationService;
-
-    const form = useForm(
-        {
-            codigo: { reglas: [V.requerido('El código'), V.codigoCupon()], formato: (v) => v.trim().toUpperCase() },
-            tipo: { reglas: [V.requerido('El tipo')] },
-            valor: {
-                reglas: [V.requerido('El valor'), (v, vals) => (vals.tipo === 'PORCENTAJE' ? V.rango(1, 100, '%')(v, vals) : V.rango(1, 1000000, 'CLP')(v, vals))],
-            },
-            compraMinima: { reglas: [V.rango(0, 10000000, 'CLP')] },
-            limiteUsos: { reglas: [V.requerido('El límite de usos'), V.entero(1, 100000)] },
-            vence: { reglas: [V.requerido('El vencimiento'), V.fechaFutura()] },
-        },
-        { codigo: '', tipo: 'PORCENTAJE', valor: '', compraMinima: '0', limiteUsos: '100', vence: '' },
-        'cup-',
-    );
-
-    const crear = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!form.validarTodo()) return;
-        const v = form.valores;
-        try {
-            await MarketingService.crearCupon({
-                codigo: v.codigo.trim().toUpperCase(),
-                tipo: v.tipo as TipoDescuento,
-                valor: V.numero(v.valor),
-                compraMinima: V.numero(v.compraMinima || '0'),
-                limiteUsos: Number(v.limiteUsos),
-                limitePorCliente: 1,
-                activo: true,
-                vence: v.vence,
-            });
-            mostrar('Cupón creado');
-            form.reiniciar();
-            void cupones.recargar();
-        } catch (err) {
-            form.erroresServidor(erroresDeCampo(err), mensajeError(err));
-        }
-    };
 
     const accion = async (fn: () => Promise<unknown>, exito: string, recargar: () => Promise<void>) => {
         try {
@@ -69,53 +76,88 @@ const MarketingSection: React.FC = () => {
         }
     };
 
+    const pagAband = usePaginacion(abandonados.datos);
+
     return (
         <section aria-labelledby="mkt-titulo">
             <div className="section-title"><h1 id="mkt-titulo">Marketing y promociones</h1></div>
-            <div className="grid cart-layout">
-                <div>
-                    <h2>Cupones</h2>
-                    <ErrorNotice mensaje={cupones.error} onReintentar={cupones.recargar} />
-                    {cupones.cargando ? <Loader /> : (
-                        <div className="table-wrap">
-                            <table>
-                                <thead><tr><th scope="col">Código</th><th scope="col">Descuento</th><th scope="col">Usos</th><th scope="col">Vence</th><th scope="col">Estado</th></tr></thead>
-                                <tbody>
-                                    {(cupones.datos ?? []).map((c) => (
-                                        <tr key={c.id}>
-                                            <td><strong>{c.codigo}</strong></td>
-                                            <td>{c.tipo === 'PORCENTAJE' ? `${c.valor}%` : FormatService.dinero(c.valor)}{c.compraMinima > 0 && <><br /><small className="muted">mín. {FormatService.dinero(c.compraMinima)}</small></>}</td>
-                                            <td>{c.usos} / {c.limiteUsos}</td>
-                                            <td>{FormatService.fecha(c.vence)} {FormatService.diasHasta(c.vence) < 0 && <span className="tag danger">Vencido</span>}</td>
-                                            <td>
-                                                <button type="button" className={`btn small ${c.activo ? 'secondary' : ''}`} onClick={() => accion(() => MarketingService.activarCupon(c.id, !c.activo), c.activo ? 'Cupón desactivado' : 'Cupón activado', cupones.recargar)}>
-                                                    {c.activo ? 'Desactivar' : 'Activar'}
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </div>
-                <form className="card form" noValidate onSubmit={crear} aria-label="Nuevo cupón">
-                    <h2>Nuevo cupón</h2>
-                    <FormSummary mensaje={form.resumen} />
-                    <FormField id="cup-codigo" label="Código" hint="4 a 16 letras o números." error={form.errores.codigo}><input {...form.campo('codigo')} /></FormField>
-                    <FormField id="cup-tipo" label="Tipo" error={form.errores.tipo}>
-                        <select {...form.campo('tipo', 'select')}>
-                            <option value="PORCENTAJE">Porcentaje</option>
-                            <option value="MONTO_FIJO">Monto fijo</option>
-                        </select>
-                    </FormField>
-                    <FormField id="cup-valor" label={form.valores.tipo === 'PORCENTAJE' ? 'Descuento (%)' : 'Descuento (CLP)'} error={form.errores.valor}><input {...form.campo('valor')} type="number" min={1} /></FormField>
-                    <FormField id="cup-compraMinima" label="Compra mínima (CLP)" error={form.errores.compraMinima}><input {...form.campo('compraMinima')} type="number" min={0} /></FormField>
-                    <FormField id="cup-limiteUsos" label="Límite de usos" error={form.errores.limiteUsos}><input {...form.campo('limiteUsos')} type="number" min={1} /></FormField>
-                    <FormField id="cup-vence" label="Vence" error={form.errores.vence}><input {...form.campo('vence')} type="date" min={FormatService.fechaEnDias(0)} /></FormField>
-                    <button className="btn">Crear cupón</button>
-                </form>
-            </div>
+
+            <CrudTable<Cupon>
+                id="cupones"
+                titulo="Cupones"
+                descripcion="Descuentos que el cliente escribe en el checkout."
+                nombre={{ singular: 'cupón', articulo: 'el' }}
+                datos={cupones.datos}
+                cargando={cupones.cargando}
+                error={cupones.error}
+                recargar={cupones.recargar}
+                clave={(c) => c.id}
+                etiqueta={(c) => `el cupón ${c.codigo}`}
+                textoBusqueda={(c) => c.codigo}
+                columnas={[
+                    { etiqueta: 'Código', celda: (c) => <strong>{c.codigo}</strong> },
+                    {
+                        etiqueta: 'Descuento',
+                        celda: (c) => <>{c.tipo === 'PORCENTAJE' ? `${c.valor}%` : FormatService.dinero(c.valor)}{c.compraMinima > 0 && <><br /><small className="muted">mín. {FormatService.dinero(c.compraMinima)}</small></>}</>,
+                    },
+                    { etiqueta: 'Usos', celda: (c) => `${c.usos} / ${c.limiteUsos}` },
+                    { etiqueta: 'Vence', celda: (c) => <>{FormatService.fecha(c.vence)} {FormatService.diasHasta(c.vence) < 0 && <span className="tag danger">Vencido</span>}</> },
+                    {
+                        etiqueta: 'Estado',
+                        celda: (c) => (
+                            <button
+                                type="button"
+                                className={`switch${c.activo ? ' on' : ''}`}
+                                role="switch"
+                                aria-checked={c.activo}
+                                aria-label={`Cupón ${c.codigo} ${c.activo ? 'activo' : 'inactivo'}`}
+                                onClick={() => accion(() => MarketingService.activarCupon(c.id, !c.activo), c.activo ? 'Cupón desactivado' : 'Cupón activado', cupones.recargar)}
+                            >
+                                <span />{c.activo ? 'Activo' : 'Inactivo'}
+                            </button>
+                        ),
+                    },
+                ]}
+                campos={CAMPOS_CUPON}
+                nuevo={{ codigo: '', tipo: 'PORCENTAJE', valor: '', compraMinima: '0', limiteUsos: '100', limitePorCliente: '1', vence: FormatService.fechaEnDias(30), activo: '1' }}
+                aFormulario={(c) => ({
+                    codigo: c.codigo, tipo: c.tipo, valor: String(c.valor), compraMinima: String(c.compraMinima ?? 0),
+                    limiteUsos: String(c.limiteUsos), limitePorCliente: String(c.limitePorCliente ?? 1), vence: c.vence, activo: c.activo ? '1' : '',
+                })}
+                crear={(v) => MarketingService.crearCupon(aCupon(v))}
+                actualizar={(c, v) => MarketingService.actualizarCupon(c.id, aCupon(v))}
+                eliminar={(c) => MarketingService.eliminarCupon(c.id)}
+                avisoEliminar={(c) => (c.usos > 0
+                    ? `Este cupón ya se usó ${c.usos} veces, así que el sistema no permitirá borrarlo. Desactívalo en su lugar.`
+                    : 'El cupón se borra para siempre. Esta acción no se puede deshacer.')}
+            />
+
+            <CrudTable
+                id="canales"
+                titulo="Canales de marketing"
+                descripcion="Visitas, pedidos e ingresos que llegan por cada canal."
+                nombre={{ singular: 'canal', articulo: 'el' }}
+                datos={canales.datos}
+                cargando={canales.cargando}
+                error={canales.error}
+                recargar={canales.recargar}
+                clave={(c) => c.id}
+                etiqueta={(c) => `el canal ${c.canal}`}
+                textoBusqueda={(c) => c.canal}
+                columnas={[
+                    { etiqueta: 'Canal', celda: (c) => <strong>{c.canal}</strong> },
+                    { etiqueta: 'Visitas', celda: (c) => c.visitas.toLocaleString('es-CL') },
+                    { etiqueta: 'Pedidos', celda: (c) => c.pedidos.toLocaleString('es-CL') },
+                    { etiqueta: 'Conversión', celda: (c) => (c.visitas > 0 ? `${((c.pedidos / c.visitas) * 100).toFixed(1).replace('.', ',')}%` : '—') },
+                    { etiqueta: 'Ingresos', celda: (c) => FormatService.dinero(c.ingresos) },
+                ]}
+                campos={CAMPOS_CANAL}
+                nuevo={{ canal: '', visitas: '0', pedidos: '0', ingresos: '0' }}
+                aFormulario={(c) => ({ canal: c.canal, visitas: String(c.visitas), pedidos: String(c.pedidos), ingresos: String(c.ingresos) })}
+                crear={(v) => MarketingService.crearCanal(aCanal(v))}
+                actualizar={(c, v) => MarketingService.actualizarCanal(c.id, aCanal(v))}
+                eliminar={(c) => MarketingService.eliminarCanal(c.id)}
+            />
 
             <div className="section-title">
                 <h2>Carritos abandonados</h2>
@@ -125,10 +167,11 @@ const MarketingSection: React.FC = () => {
             </div>
             {abandonados.cargando ? <Loader /> : (
                 <div className="table-wrap">
+                    <Paginador paginacion={pagAband} nombre="carritos" />
                     <table>
                         <thead><tr><th scope="col">Cliente</th><th scope="col">Carrito</th><th scope="col">Total</th><th scope="col">Rescate</th></tr></thead>
                         <tbody>
-                            {(abandonados.datos ?? []).map((a) => (
+                            {pagAband.filas.map((a) => (
                                 <tr key={a.id}>
                                     <td>{a.cliente ?? 'Visitante'}<br /><small className="muted">{a.email ?? 'sin correo'} · {FormatService.fechaHora(a.fecha)}</small></td>
                                     <td>{a.resumen}</td>
@@ -149,6 +192,7 @@ const MarketingSection: React.FC = () => {
                                     </td>
                                 </tr>
                             ))}
+                            {pagAband.total === 0 && <tr><td className="empty" colSpan={4}>No hay carritos abandonados.</td></tr>}
                         </tbody>
                     </table>
                 </div>

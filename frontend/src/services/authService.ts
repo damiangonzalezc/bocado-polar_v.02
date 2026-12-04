@@ -1,7 +1,7 @@
 // services/authService.ts · ms-auth (registro, login, sesión, usuarios y permisos)
 
 import apiClient from './apiClient';
-import type { AuthResponse, EstadoUsuario, RegistroData, Rol, Usuario, UsuarioAdminData } from '../types';
+import type { AuthResponse, EstadoUsuario, RegistroData, Rol, Usuario, UsuarioAdminData, UsuarioUpdateData } from '../types';
 
 class AuthService {
     static async login(email: string, password: string): Promise<AuthResponse> {
@@ -44,6 +44,16 @@ class AuthService {
     static async cambiarRol(id: number, rol: Rol): Promise<Usuario> {
         const { data } = await apiClient.patch<Usuario>(`/usuarios/${id}/rol`, { rol });
         return data;
+    }
+
+    static async actualizarUsuario(id: number, datos: UsuarioUpdateData): Promise<Usuario> {
+        const { data } = await apiClient.put<Usuario>(`/usuarios/${id}`, datos);
+        return data;
+    }
+
+    /** Eliminación lógica: el usuario queda en estado ELIMINADO y pierde sus sesiones. */
+    static async eliminarUsuario(id: number): Promise<void> {
+        await apiClient.delete(`/usuarios/${id}`);
     }
 }
 

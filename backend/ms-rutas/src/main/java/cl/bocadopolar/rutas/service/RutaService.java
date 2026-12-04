@@ -227,9 +227,6 @@ public class RutaService {
                 .min(Comparator.comparing((Ruta x) -> x.getEstado() == EstadoRuta.EN_CURSO ? 0 : 1))
                 .orElseGet(() -> nuevaRutaPara(repartidorId, nombre, fecha));
 
-        // 3. ms-pedidos valida el estado y guarda el repartidor (si falla, no se toca nada).
-        PedidoDto asignado = pedidos.asignarRepartidor(pedidoId, repartidorId, nombre, usuarioId);
-
         if (!r.getComunas().contains(pedido.comuna())) {
             r.getComunas().add(pedido.comuna());
         }
@@ -250,7 +247,12 @@ public class RutaService {
             r.getParadas().add(parada);
         }
         ordenarPorCercania(r);
-        Ruta guardada = rutaRepository.save(r);
+        Ruta guardada = rutaRepository.saveAndFlush(r);
+
+        // 3. Recién con la ruta guardada sin errores, ms-pedidos valida el estado y guarda el repartidor.
+        //    Si ms-pedidos lo rechaza, la excepción deshace también la ruta: nunca queda un pedido
+        //    asignado sin parada (el repartidor no lo vería).
+        PedidoDto asignado = pedidos.asignarRepartidor(pedidoId, repartidorId, nombre, usuarioId);
         if (guardada.getEstado() == EstadoRuta.EN_CURSO && "EN_PREPARACION".equals(asignado.estado())) {
             pedidos.marcarEnviado(pedidoId, repartidorId);
         }
@@ -444,10 +446,10 @@ public class RutaService {
         double[] punto = BODEGA;
         while (!resto.isEmpty()) {
             final double[] desde = punto;
-            ParadaRuta siguiente = resto.stream()
-                    .min(Comparator.comparingDouble((ParadaRuta p) -> distancia(desde, coord(p.getComuna())))
-                            .thenComparing(p -> p.getHorario() == null ? "" : p.getHorario()))
-                    .orElseThrow();
+            // Tipos explícitos: el compilador de Eclipse (el de VS Code) no infiere el thenComparing con lambda.
+            Comparator<ParadaRuta> porDistancia = Comparator.comparingDouble(p -> distancia(desde, coord(p.getComuna())));
+            Comparator<ParadaRuta> porHorario = Comparator.comparing(p -> p.getHorario() == null ? "" : p.getHorario());
+            ParadaRuta siguiente = resto.stream().min(porDistancia.thenComparing(porHorario)).orElseThrow();
             resto.remove(siguiente);
             orden.add(siguiente);
             punto = coord(siguiente.getComuna());

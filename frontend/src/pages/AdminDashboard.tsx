@@ -42,7 +42,7 @@ const AdminDashboard: React.FC = () => {
     return (
         <>
             <a className="skip-link" href="#contenido">Saltar al contenido</a>
-            <Navbar topbar={['BOCADO_Polar · Administración', 'RBAC · Auditoría · Trazabilidad']} />
+            <Navbar />
             <div className="sidebar-layout">
                 <aside className="sidebar" aria-label="Secciones del panel">
                     <h2>{usuario?.rol ?? 'ADMIN'}</h2>

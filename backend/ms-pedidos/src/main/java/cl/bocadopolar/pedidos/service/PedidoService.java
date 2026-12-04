@@ -334,6 +334,17 @@ public class PedidoService {
     /** CU-05.09 Cancelar pedido (cliente o personal). */
     @Transactional
     public Pedido cancelar(Long id, String motivo, Long usuarioId) {
+        return cancelar(id, motivo, usuarioId, false);
+    }
+
+    /**
+     * El cliente solo puede cancelar mientras el pedido espera el pago: un pedido ya pagado
+     * necesita un reembolso y salir de la ruta, y eso lo gestiona el personal.
+     */
+    public Pedido cancelar(Long id, String motivo, Long usuarioId, boolean esCliente) {
+        if (esCliente && obtener(id).getEstado() != EstadoPedido.PENDIENTE_PAGO) {
+            throw new ReglaNegocioException("Tu pedido ya está pagado. Para anularlo, contáctanos y gestionamos el reembolso.");
+        }
         return cambiarEstado(id, EstadoPedido.CANCELADO, motivo, usuarioId);
     }
 
@@ -381,10 +392,13 @@ public class PedidoService {
         Instant limiteTransferencia = Instant.now().minus(24, ChronoUnit.HOURS);
         int n = 0;
         for (Pedido p : repository.findByEstadoAndCreadoEnBefore(EstadoPedido.PENDIENTE_PAGO, limiteOnline)) {
+            // Se mide desde el último cambio (ej. un pedido que el personal volvió a «Pendiente de pago»)
+            Instant desde = p.getActualizadoEn() != null ? p.getActualizadoEn() : p.getCreadoEn();
             boolean vencido = switch (p.getMetodoPago()) {
-                case WEBPAY, TARJETA -> true;
-                case TRANSFERENCIA -> p.getCreadoEn().isBefore(limiteTransferencia);
-                case CONTRA_ENTREGA -> false;
+                case WEBPAY, TARJETA -> desde.isBefore(limiteOnline);
+                case TRANSFERENCIA -> desde.isBefore(limiteTransferencia);
+                // Contra entrega sin pago registrado: el checkout quedó a medias (se cerró la pestaña o falló el pago)
+                case CONTRA_ENTREGA -> p.getPagoId() == null && desde.isBefore(limiteOnline);
             };
             if (vencido) {
                 aplicarEfectos(p, p.getEstado(), EstadoPedido.CANCELADO);

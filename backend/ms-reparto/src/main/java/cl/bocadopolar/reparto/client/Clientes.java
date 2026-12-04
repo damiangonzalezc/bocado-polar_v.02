@@ -144,6 +144,16 @@ public final class Clientes {
             this.http = builder.baseUrl(url).build();
         }
 
+        /** Pasa el pedido a ENVIADO; si ya lo estaba (u otro estado no lo permite) no hace nada. */
+        public void marcarEnviadoSiFalta(Long pedidoId, Long usuarioId) {
+            Map<String, Object> body = new HashMap<>();
+            body.put("estado", "ENVIADO");
+            body.put("nota", "En reparto (marcado al registrar la entrega)");
+            body.put("usuarioId", usuarioId);
+            Remoto.intentar("ms-pedidos", () -> http.patch().uri("/api/v1/pedidos/{id}/estado", pedidoId)
+                    .body(body).retrieve().toBodilessEntity());
+        }
+
         public void marcarEntregado(Long pedidoId, String nota, Long usuarioId) {
             Map<String, Object> body = new HashMap<>();
             body.put("estado", "ENTREGADO");

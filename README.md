@@ -58,7 +58,13 @@ Pruebas de pago: tarjeta `4111 1111 1111 1111`, cupones `BIENVENIDA10` y `POLAR5
 
 **Sesión:** `/login` y `/registro` son páginas separadas (`/cuenta` redirige a `/login`).
 
-**Modo oscuro:** botón en la cabecera; recuerda la elección y, si no hay, usa la del sistema (`themeService` + `useTheme`).
+**Barra de perfil y modo oscuro:** el botón con el avatar (arriba a la derecha) abre la cuenta, los accesos según el rol, la apariencia (Claro / Oscuro / Sistema) y «Cerrar sesión» (`ProfileMenu`, `themeService`, `useTheme`).
+
+**Bienvenida:** al entrar al sitio la pantalla se llena de agua, pasa un pez y aparece «Bienvenido» (una vez por sesión; un clic la salta; no se muestra con «reducir movimiento») (`IntroAgua`).
+
+**Tablas:** máximo 50 filas por página con controles estilo Gmail («1–50 de 128») (`usePaginacion` + `Paginador`).
+
+**Formularios:** la ayuda de cada campo aparece solo al escribir en él; las cuentas de prueba están en una tabla desplegable del login con un botón «Usar».
 
 **Asignación de pedidos:** en *Admin → Pedidos* el administrador elige el repartidor de cada pedido pagado. El pedido queda como parada en la ruta de ese repartidor (ms-rutas) y aparece en su vista `/repartidor` el día de entrega. El cliente ve el repartidor en Seguimiento.
 
@@ -79,5 +85,15 @@ Pruebas de pago: tarjeta `4111 1111 1111 1111`, cupones `BIENVENIDA10` y `POLAR5
 - `ms-pedidos`: el pedido guarda `repartidorId`, `repartidorNombre` y `asignadoEn`; nuevo `PATCH /pedidos/{id}/repartidor` y filtro `?repartidorId=`.
 - `ms-rutas`: nuevo `POST /rutas/asignar-pedido`; «Generar paradas» ya no mueve pedidos que el admin asignó a otro repartidor.
 - Las columnas nuevas se crean solas (`ddl-auto=update`), no hace falta borrar las bases.
+
+## Versión final: correcciones del backend
+
+- **Permisos en el gateway (`JwtFiltro`):** las acciones del personal (catálogo, inventario, cupones, estados de pedidos, rutas, reparto) ya no las puede hacer un CLIENTE (403). Las operaciones internas (`PATCH /pedidos/*/pago`, `/reservas/**`, `/clientes/*/compras`) se rechazan desde afuera. El carrito anónimo sigue siendo público, pero `inactivos`, `cliente` y `volver-a-pedir` piden sesión. El webhook de pago ahora pide sesión.
+- **Entrega (ms-reparto):** si el pedido no alcanzó a quedar «Enviado», se marca al registrar la entrega (ya no falla con 409), y el cobro contra entrega se registra después de marcar «Entregado».
+- **Pagos (ms-pagos):** un pedido no puede quedar con dos pagos aprobados.
+- **Pedidos (ms-pedidos):** el cliente solo cancela pedidos pendientes de pago; los pedidos contra entrega sin pago registrado se cancelan solos; el vencimiento se mide desde el último cambio de estado.
+- **Clientes (ms-clientes):** un pedido entregado se suma una sola vez al gasto del cliente (tabla nueva `cliente_pedidos_contados`, se crea sola).
+- **Rutas (ms-rutas):** la respuesta muestra las paradas en el nuevo orden.
+- **Inventario (ms-inventario):** al iniciar, si un producto quedó sin stock utilizable (agotado o vencido), se agrega un lote de reposición. Así la tienda no queda «Agotado» después de varios días sin usarla.
 
 Documentación de la API: `backend/README.md`, `backend/API.md` y `backend/POSTMAN.md`.

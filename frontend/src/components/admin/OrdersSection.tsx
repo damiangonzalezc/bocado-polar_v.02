@@ -14,6 +14,8 @@ import RepartoService from '../../services/repartoService';
 import FormatService from '../../services/formatService';
 import { mensajeError } from '../../services/apiClient';
 import type { EstadoPedido, Pedido, Repartidor } from '../../types';
+import Paginador from '../Paginador';
+import { usePaginacion } from '../../hooks/usePaginacion';
 
 const ESTADOS: EstadoPedido[] = ['PENDIENTE_PAGO', 'PAGADO', 'EN_PREPARACION', 'ENVIADO', 'ENTREGADO', 'CANCELADO', 'REEMBOLSADO'];
 
@@ -109,9 +111,11 @@ const OrdersSection: React.FC = () => {
         }
     };
 
+    const pag = usePaginacion(lista);
+
     return (
         <section aria-labelledby="pedidos-titulo">
-            <div className="section-title"><h1 id="pedidos-titulo">Pedidos</h1><span className="tag">EP14 · EP20</span></div>
+            <div className="section-title"><h1 id="pedidos-titulo">Pedidos</h1></div>
             <div className="toolbar">
                 <div className="field">
                     <label htmlFor="f-estado">Estado</label>
@@ -146,6 +150,7 @@ const OrdersSection: React.FC = () => {
                 <Loader />
             ) : (
                 <div className="table-wrap">
+                    <Paginador paginacion={pag} nombre="pedidos" />
                     <table>
                         <caption className="visually-hidden">Pedidos</caption>
                         <thead>
@@ -155,7 +160,7 @@ const OrdersSection: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {lista.map((p) => {
+                            {pag.filas.map((p) => {
                                 const opciones = TRANSICIONES[p.estado];
                                 return (
                                     <React.Fragment key={p.id}>

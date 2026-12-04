@@ -16,10 +16,13 @@ import FormatService from '../services/formatService';
 import PedidoService from '../services/pedidoService';
 import { mensajeError } from '../services/apiClient';
 import type { EstadoPedido, Pedido, Seguimiento } from '../types';
+import Paginador from '../components/Paginador';
+import { usePaginacion } from '../hooks/usePaginacion';
 
 type Consulta = { pedido: Pedido; seguimiento: Seguimiento } | { noEncontrado: true };
 
-const CANCELABLES: EstadoPedido[] = ['PENDIENTE_PAGO', 'PAGADO', 'EN_PREPARACION'];
+// El cliente solo cancela mientras espera el pago; si ya pagó, el personal gestiona el reembolso.
+const CANCELABLES: EstadoPedido[] = ['PENDIENTE_PAGO'];
 
 const Tracking: React.FC = () => {
     const { cliente, usuario, esStaff } = useAuth();
@@ -73,11 +76,12 @@ const Tracking: React.FC = () => {
     const pasosFlujo = seguimiento?.pasos ?? [];
     const indiceActual = pasosFlujo.reduce((acc, p, i) => (p.completado ? i : acc), -1);
 
+    const pag = usePaginacion(misPedidos.datos);
+
     return (
         <>
             <div className="section-title">
                 <h1>Seguimiento del pedido</h1>
-                <span className="tag">EP20</span>
             </div>
 
             <section className="card" aria-labelledby="buscar-titulo">
@@ -95,13 +99,14 @@ const Tracking: React.FC = () => {
                 <section className="card" aria-labelledby="mis-titulo" style={{ marginTop: 18 }}>
                     <h2 id="mis-titulo">Mis pedidos</h2>
                     <div className="table-wrap">
+                        <Paginador paginacion={pag} nombre="pedidos" />
                         <table>
                             <caption className="visually-hidden">Mis pedidos</caption>
                             <thead>
                                 <tr><th scope="col">Pedido</th><th scope="col">Fecha</th><th scope="col">Entrega</th><th scope="col">Total</th><th scope="col">Estado</th></tr>
                             </thead>
                             <tbody>
-                                {misPedidos.datos!.map((p) => (
+                                {pag.filas.map((p) => (
                                     <tr key={p.id}>
                                         <td><Link className="link" to={`/seguimiento?codigo=${p.codigo}`}>{p.codigo}</Link></td>
                                         <td>{FormatService.fechaHora(p.creadoEn)}</td>

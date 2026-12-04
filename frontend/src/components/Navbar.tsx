@@ -1,33 +1,19 @@
 // components/Navbar.tsx
-// Barra superior + navegación principal (como el prototipo V3: sin botón «Menú»),
-// contador del carrito, modo oscuro y sesión.
+// Navegación principal: marca, enlaces, contador del carrito y la barra de perfil
+// (cuenta, accesos por rol, modo claro / oscuro y cerrar sesión).
 
 import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import ThemeToggle from './ThemeToggle';
+import { Link, NavLink } from 'react-router-dom';
+import ProfileMenu from './ProfileMenu';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 
-interface NavbarProps {
-    topbar?: [string, string];
-}
-
-const Navbar: React.FC<NavbarProps> = ({ topbar = ['BOCADO_Polar · Productos marinos', 'Cadena de frío · Trazabilidad · Entrega'] }) => {
-    const { usuario, esStaff, tieneRol, logout } = useAuth();
+const Navbar: React.FC = () => {
+    const { usuario, esStaff, tieneRol } = useAuth();
     const { cantidadItems } = useCart();
-    const navigate = useNavigate();
-
-    const salir = async () => {
-        await logout();
-        navigate('/');
-    };
 
     return (
         <header>
-            <div className="topbar">
-                <span>{topbar[0]}</span>
-                <span>{topbar[1]}</span>
-            </div>
             <nav className="navbar" aria-label="Navegación principal">
                 <Link className="brand" to="/">
                     <img src="/img/logo.svg" alt="" width={36} height={36} /> BOCADO_Polar
@@ -43,20 +29,8 @@ const Navbar: React.FC<NavbarProps> = ({ topbar = ['BOCADO_Polar · Productos ma
                     <li><NavLink to="/seguimiento">Seguimiento</NavLink></li>
                     {esStaff && <li><NavLink to="/admin">Panel admin</NavLink></li>}
                     {tieneRol('REPARTIDOR', 'ADMIN') && <li><NavLink to="/repartidor">Repartidor</NavLink></li>}
-                    <li><ThemeToggle /></li>
-                    <li className="auth-slot">
-                        {usuario ? (
-                            <>
-                                <span className="muted">Hola, {usuario.nombre.split(' ')[0]}</span>
-                                <button type="button" className="btn secondary small" onClick={salir}>Salir</button>
-                            </>
-                        ) : (
-                            <>
-                                <Link className="btn secondary small" to="/login">Iniciar sesión</Link>
-                                <Link className="btn small" to="/registro">Crear cuenta</Link>
-                            </>
-                        )}
-                    </li>
+                    {!usuario && <li><Link className="btn small" to="/login">Iniciar sesión</Link></li>}
+                    <li><ProfileMenu /></li>
                 </ul>
             </nav>
         </header>

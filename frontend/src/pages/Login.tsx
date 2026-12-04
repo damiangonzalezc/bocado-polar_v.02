@@ -1,5 +1,5 @@
-// pages/Login.tsx · Iniciar sesión (HU001 · HU003)
-// Página propia, separada del registro (prototipo V3: login.html).
+// pages/Login.tsx · Iniciar sesión
+// Página propia, separada del registro. Las cuentas de prueba van en una tabla desplegable.
 
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -11,6 +11,17 @@ import { useToast } from '../hooks/useToast';
 import ValidationService, { LIMITES } from '../services/validationService';
 import { mensajeError } from '../services/apiClient';
 import NavigationService from '../services/navigationService';
+
+/** Cuentas de prueba (las crea ms-auth al iniciar). */
+const CUENTAS_DEMO = [
+    { rol: 'Cliente', email: 'cliente@bocado.cl', password: 'PolarCliente#26' },
+    { rol: 'Administrador', email: 'admin@bocado.cl', password: 'PolarAdmin#26' },
+    { rol: 'Ventas', email: 'ventas@bocado.cl', password: 'PolarVentas#26' },
+    { rol: 'Bodega', email: 'bodega@bocado.cl', password: 'PolarBodega#26' },
+    { rol: 'Soporte', email: 'soporte@bocado.cl', password: 'PolarSoporte#26' },
+    { rol: 'Repartidor', email: 'reparto@bocado.cl', password: 'PolarReparto#26' },
+    { rol: 'Repartidor 2', email: 'reparto2@bocado.cl', password: 'PolarReparto#26' },
+];
 
 const Login: React.FC = () => {
     const { usuario, login } = useAuth();
@@ -49,7 +60,6 @@ const Login: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Iniciar sesión</h1>
-                <span className="tag">HU001 · HU003</span>
             </div>
             {usuario && (
                 <p className="notice success" role="status">
@@ -61,21 +71,48 @@ const Login: React.FC = () => {
                 <h2 id="login-titulo">Ingresa a tu cuenta</h2>
                 <form className="form" aria-labelledby="login-titulo" noValidate onSubmit={ingresar}>
                     <FormSummary mensaje={log.resumen} />
-                    <FormField id="login-email" label="Correo" hint="Prueba: cliente@bocado.cl" error={log.errores.email}>
+                    <FormField id="login-email" label="Correo" error={log.errores.email}>
                         <input {...log.campo('email')} type="email" maxLength={LIMITES.email} autoComplete="username" />
                     </FormField>
-                    <FormField id="login-password" label="Contraseña" hint="Prueba: PolarCliente#26" error={log.errores.password}>
+                    <FormField id="login-password" label="Contraseña" error={log.errores.password}>
                         <input {...log.campo('password')} type="password" maxLength={LIMITES.passwordMax} autoComplete="current-password" />
                     </FormField>
                     <button className="btn" disabled={enviandoL}>{enviandoL ? 'Ingresando…' : 'Ingresar'}</button>
-                    <button type="button" className="btn secondary" onClick={() => mostrar('El inicio con Google (HU002) aún no está disponible.', 'error')}>
+                    <button type="button" className="btn secondary" onClick={() => mostrar('El inicio con Google aún no está disponible.', 'error')}>
                         Continuar con Google
                     </button>
                 </form>
                 <p className="muted">¿No tienes cuenta? <Link className="link" to={volver ? `/registro?volver=${encodeURIComponent(volver)}` : '/registro'}>Crear cuenta</Link></p>
-                <p className="muted">
-                    Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-                </p>
+                <details className="demo-accounts">
+                    <summary>Cuentas de prueba</summary>
+                    <div className="table-wrap">
+                        <table>
+                            <caption className="visually-hidden">Cuentas de prueba para revisar cada rol</caption>
+                            <thead>
+                                <tr><th scope="col">Rol</th><th scope="col">Correo</th><th scope="col">Contraseña</th><th scope="col"><span className="visually-hidden">Acción</span></th></tr>
+                            </thead>
+                            <tbody>
+                                {CUENTAS_DEMO.map((c) => (
+                                    <tr key={c.email}>
+                                        <td>{c.rol}</td>
+                                        <td>{c.email}</td>
+                                        <td><code>{c.password}</code></td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="btn ghost small"
+                                                onClick={() => log.setValores({ email: c.email, password: c.password })}
+                                                aria-label={`Usar la cuenta ${c.rol}`}
+                                            >
+                                                Usar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
             </section>
         </>
     );

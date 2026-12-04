@@ -24,6 +24,11 @@ public final class RepartoDtos {
             @Size(max = 120) String email, @Size(max = 12) String rut) {
     }
 
+    /** Datos editables del repartidor (los envía ms-auth cuando se edita el usuario). */
+    public record RepartidorUpdateRequest(@NotBlank @Size(max = 80) String nombre,
+            @Size(max = 120) String email, @Size(max = 12) String rut) {
+    }
+
     public record DisponibilidadRequest(@NotNull Disponibilidad disponibilidad) {
     }
 

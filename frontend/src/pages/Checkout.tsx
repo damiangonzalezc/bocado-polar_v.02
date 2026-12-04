@@ -113,7 +113,6 @@ const Checkout: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Crear pedido</h1>
-                <span className="tag">EP14 · EP18</span>
             </div>
             <Steps pasos={PASOS_COMPRA} actual={1} etiqueta="Pasos de compra" />
             <section className="grid cols-2" aria-label="Datos de entrega y resumen">

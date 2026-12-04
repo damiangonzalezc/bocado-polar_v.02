@@ -1,7 +1,7 @@
 // services/catalogoService.ts · ms-catalogo (productos, categorías y valoraciones)
 
 import apiClient from './apiClient';
-import type { Categoria, Producto, ProductoData, ResumenValoracion, StockProducto } from '../types';
+import type { Atributo, Categoria, Producto, ProductoData, ResumenValoracion, StockProducto } from '../types';
 
 export type OrdenCatalogo = 'nombre' | 'precioAsc' | 'precioDesc' | 'fefo' | 'valoracion';
 
@@ -86,6 +86,32 @@ class CatalogoService {
     static async valorar(productoId: number, clienteId: number, estrellas: number): Promise<ResumenValoracion> {
         const { data } = await apiClient.post<ResumenValoracion>(`/productos/${productoId}/valoraciones`, { clienteId, estrellas });
         return data;
+    }
+
+    static async actualizarCategoria(id: number, nombre: string, descripcion: string): Promise<Categoria> {
+        const { data } = await apiClient.put<Categoria>(`/categorias/${id}`, { nombre, descripcion });
+        return data;
+    }
+
+    /* ---- Atributos (calibre, marca, formato…) ---- */
+
+    static async atributos(): Promise<Atributo[]> {
+        const { data } = await apiClient.get<Atributo[]>('/atributos');
+        return data;
+    }
+
+    static async crearAtributo(nombre: string, valores: string[]): Promise<Atributo> {
+        const { data } = await apiClient.post<Atributo>('/atributos', { nombre, valores });
+        return data;
+    }
+
+    static async actualizarAtributo(id: number, nombre: string, valores: string[]): Promise<Atributo> {
+        const { data } = await apiClient.put<Atributo>(`/atributos/${id}`, { nombre, valores });
+        return data;
+    }
+
+    static async eliminarAtributo(id: number): Promise<void> {
+        await apiClient.delete(`/atributos/${id}`);
     }
 }
 

@@ -1,8 +1,9 @@
 // services/themeService.ts
-// Modo claro / oscuro (como theme.js del prototipo V3): se aplica con <html data-theme="dark">,
-// recuerda la elección en localStorage y, si no hay, usa la preferencia del sistema.
+// Modo claro / oscuro: se aplica con <html data-theme="dark">, recuerda la elección en
+// localStorage y, si la persona elige «Sistema» (o nunca eligió), sigue al sistema operativo.
 
 export type Tema = 'light' | 'dark';
+export type PreferenciaTema = Tema | 'system';
 
 const CLAVE = 'bocadoTheme';
 
@@ -25,6 +26,11 @@ class ThemeService {
         return this.guardado() ?? this.delSistema();
     }
 
+    /** Lo que eligió la persona: claro, oscuro o «sistema» (sin elección guardada). */
+    static preferencia(): PreferenciaTema {
+        return this.guardado() ?? 'system';
+    }
+
     static aplicar(tema: Tema): void {
         document.documentElement.setAttribute('data-theme', tema);
     }
@@ -34,6 +40,15 @@ class ThemeService {
             localStorage.setItem(CLAVE, tema);
         } catch {
             /* almacenamiento no disponible: solo dura esta visita */
+        }
+    }
+
+    /** Olvida la elección para volver a seguir al sistema operativo. */
+    static borrar(): void {
+        try {
+            localStorage.removeItem(CLAVE);
+        } catch {
+            /* almacenamiento no disponible */
         }
     }
 

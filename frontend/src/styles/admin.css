@@ -65,3 +65,68 @@ a.card:hover { border-color: var(--c-primary); }
 .table-wrap td .qty { flex-wrap: nowrap; }
 .table-wrap td:first-child,
 .table-wrap td .link { white-space: nowrap; }
+
+/* ==========================================================
+   CRUD del panel: tablas con buscar / nuevo / editar / eliminar,
+   ventanas de formulario y confirmación, interruptores
+   ========================================================== */
+.crud { margin: 26px 0 34px; }
+.crud__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.crud__head h2 { margin: 0; }
+.crud__desc { margin: 2px 0 0; font-size: .9rem; }
+.crud__tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.crud__tools { flex-wrap: nowrap; }
+.crud__tools .crud__search { width: 220px; flex: 0 1 220px; min-width: 0; }
+.crud__tools .btn svg, .crud__head .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.crud__acciones { white-space: nowrap; text-align: right; }
+.crud__acciones-th { width: 1%; }
+.crud__acciones .icon-btn { width: 32px; height: 32px; }
+.crud__producto { display: flex; align-items: center; gap: 10px; }
+.crud__producto img { width: 56px; height: 35px; object-fit: cover; border-radius: 6px; background: var(--c-tint); }
+.crud-grid { align-items: start; }
+.crud-grid .crud { margin-top: 0; }
+.icon-btn.danger:hover:not(:disabled) { background: var(--c-danger-bg); color: var(--c-danger); }
+.patente { font-family: ui-monospace, Consolas, monospace; letter-spacing: .06em; padding: 2px 6px; border: 1px solid var(--c-border); border-radius: 5px; background: var(--c-surface-2); }
+
+/* Interruptor (activo / inactivo) */
+.switch {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0;
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--c-muted); cursor: pointer;
+}
+.switch > span {
+  position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--c-input-border); transition: background-color .15s; flex: none;
+}
+.switch > span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s;
+}
+.switch.on { color: var(--c-ok); }
+.switch.on > span { background: var(--c-ok); }
+.switch.on > span::after { transform: translateX(14px); }
+
+/* Ventanas */
+dialog.crud-modal { width: min(640px, 94vw); padding: 0; }
+dialog.crud-modal > form { padding: 20px 22px; }
+.crud-modal__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.crud-modal__head h2 { margin: 0; }
+.crud-modal__head .icon-btn svg { stroke-width: 2.4; }
+.crud-modal__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.crud-modal__actions { justify-content: flex-end; margin-top: 6px; }
+dialog.confirm-modal { width: min(440px, 92vw); }
+dialog.confirm-modal h2 { margin-bottom: 6px; }
+dialog[open] { animation: dlg-abre .16s ease-out; }
+@keyframes dlg-abre { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Ficha del cliente (CRM) */
+.ficha-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+.ficha-head h2, .ficha-head h3 { margin: 0; }
+.ficha-list { margin: 8px 0 14px; gap: 6px; }
+.ficha-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 9px 10px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-surface-2); }
+.ficha-list li.muted { display: block; background: none; border-style: dashed; }
+.ficha-list .tag { margin-left: 6px; }
+
+@media (max-width: 600px) {
+  .crud-modal__grid { grid-template-columns: 1fr; }
+  .crud__tools { flex-wrap: wrap; width: 100%; }
+  .crud__tools .crud__search { width: 100%; flex: 1 1 100%; }
+}

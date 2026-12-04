@@ -1,4 +1,4 @@
-// pages/Register.tsx · Crear cuenta de cliente (HU001 · HU005 · HU006)
+// pages/Register.tsx · Crear cuenta de cliente
 // Página propia, separada del inicio de sesión (prototipo V3: registro.html).
 
 import React, { useState } from 'react';
@@ -48,6 +48,8 @@ const Register: React.FC = () => {
     );
 
     const pw = V.analizarContrasena(reg.valores.password);
+    // Los requisitos se muestran mientras se escribe y falta alguno (y siempre con el foco, por CSS).
+    const pwPendiente = reg.valores.password.length > 0 && !Object.values(pw).every(Boolean);
 
     const registrar = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -79,7 +81,6 @@ const Register: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Crear cuenta</h1>
-                <span className="tag">HU001 · HU005 · HU006</span>
             </div>
             {usuario && (
                 <p className="notice success" role="status">
@@ -113,12 +114,12 @@ const Register: React.FC = () => {
                     </FormField>
                     <FormField id="password" label="Contraseña" hint="Entre 8 y 64 caracteres." error={reg.errores.password}>
                         <input {...reg.campo('password')} type="password" maxLength={LIMITES.passwordMax} autoComplete="new-password" />
+                        <ul className={`pw-rules${pwPendiente ? ' visible' : ''}`} aria-label="Requisitos de la contraseña">
+                            {REGLAS_PW.map((r) => (
+                                <li key={r.clave} className={pw[r.clave] ? 'ok' : undefined}>{r.texto}</li>
+                            ))}
+                        </ul>
                     </FormField>
-                    <ul className="pw-rules" aria-label="Requisitos de la contraseña">
-                        {REGLAS_PW.map((r) => (
-                            <li key={r.clave} className={pw[r.clave] ? 'ok' : undefined}>{r.texto}</li>
-                        ))}
-                    </ul>
                     <FormField id="password2" label="Repite la contraseña" hint="Debe ser igual a la anterior." error={reg.errores.password2}>
                         <input {...reg.campo('password2')} type="password" maxLength={LIMITES.passwordMax} autoComplete="new-password" />
                     </FormField>

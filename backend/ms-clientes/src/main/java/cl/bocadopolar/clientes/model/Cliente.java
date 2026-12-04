@@ -3,10 +3,14 @@ package cl.bocadopolar.clientes.model;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,6 +22,9 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -78,6 +85,13 @@ public class Cliente {
     @JoinColumn(name = "cliente_id")
     @OrderBy("fecha DESC")
     private List<NotaCliente> notas = new ArrayList<>();
+
+    /** Pedidos ya sumados a gastoTotal (evita contar dos veces un pedido que se retrocedió y se volvió a entregar). */
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "cliente_pedidos_contados", joinColumns = @JoinColumn(name = "cliente_id"))
+    @Column(name = "pedido_id")
+    private Set<Long> pedidosContados = new HashSet<>();
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "preferencia_id")

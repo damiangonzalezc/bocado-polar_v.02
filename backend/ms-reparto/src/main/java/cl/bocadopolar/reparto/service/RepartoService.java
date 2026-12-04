@@ -23,6 +23,7 @@ import cl.bocadopolar.reparto.dto.RepartoDtos.EntregaFallidaRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.EntregaRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.IncidenciaRequest;
 import cl.bocadopolar.reparto.dto.RepartoDtos.RepartidorRequest;
+import cl.bocadopolar.reparto.dto.RepartoDtos.RepartidorUpdateRequest;
 import cl.bocadopolar.reparto.exception.RecursoNoEncontradoException;
 import cl.bocadopolar.reparto.exception.ReglaNegocioException;
 import cl.bocadopolar.reparto.exception.SolicitudInvalidaException;
@@ -79,6 +80,15 @@ public class RepartoService {
                 new Repartidor(req.usuarioId(), req.nombre().trim(), req.email(),
                         req.rut() == null || req.rut().isBlank() ? null : req.rut(),
                         Disponibilidad.DISPONIBLE, true, true, 0.0, 0)));
+    }
+
+    @Transactional
+    public Repartidor actualizar(Long id, RepartidorUpdateRequest req) {
+        Repartidor r = obtener(id);
+        r.setNombre(req.nombre().trim());
+        r.setEmail(req.email() == null || req.email().isBlank() ? null : req.email().trim());
+        r.setRut(req.rut() == null || req.rut().isBlank() ? null : req.rut().trim());
+        return repartidorRepository.save(r);
     }
 
     @Transactional
@@ -192,18 +202,24 @@ public class RepartoService {
         PagoDto pendiente = pagos.pagosDelPedido(req.pedidoId()).stream()
                 .filter(p -> "CONTRA_ENTREGA".equals(p.metodo()) && "PENDIENTE".equals(p.estado()))
                 .findFirst().orElse(null);
+        if (pendiente != null && req.cobro() == null) {
+            throw new SolicitudInvalidaException("Este pedido es contra entrega: falta registrar el cobro de $"
+                    + pendiente.monto());
+        }
+
+        // 2) Si la ruta no alcanzó a marcarlo «Enviado» (sin vehículo, parada agregada a una ruta en curso,
+        //    turno abierto antes de la ruta), se marca ahora para que el paso a «Entregado» sea válido.
+        pedidos.marcarEnviadoSiFalta(req.pedidoId(), req.repartidorId());
+
+        // 3) Pedido entregado (si ms-pedidos rechaza el cambio, no se cobra ni se registra nada)
+        pedidos.marcarEntregado(req.pedidoId(), "Recibido por " + req.recibidoPor(), req.repartidorId());
+
+        // 4) Cobro contra entrega, recién cuando el pedido quedó entregado
         if (pendiente != null) {
-            if (req.cobro() == null) {
-                throw new SolicitudInvalidaException("Este pedido es contra entrega: falta registrar el cobro de $"
-                        + pendiente.monto());
-            }
             pagos.cobrar(pendiente.id(), req.repartidorId(), req.cobro().tipo(), req.cobro().pagaCon());
         }
 
-        // 2) Pedido entregado (si ms-pedidos rechaza el cambio, no se registra nada)
-        pedidos.marcarEntregado(req.pedidoId(), "Recibido por " + req.recibidoPor(), req.repartidorId());
-
-        // 3) Temperatura de entrega y parada de la ruta
+        // 5) Temperatura de entrega y parada de la ruta
         if (req.tempEntrega() != null) {
             frio.registrarTemperatura("ENTREGA", req.pedidoId(), req.tempEntrega(), req.repartidorId());
         }

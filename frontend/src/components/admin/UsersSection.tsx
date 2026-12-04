@@ -1,4 +1,5 @@
-// components/admin/UsersSection.tsx · Usuarios y roles: estados Activo/Bloqueado/Suspendido/Eliminado (ms-auth, solo ADMIN)
+// components/admin/UsersSection.tsx · Usuarios y roles (ms-auth, solo ADMIN): crear, editar datos, rol, estado y eliminar.
+// Los repartidores se crean aquí con el rol REPARTIDOR; sus cambios se copian a ms-reparto.
 
 import React, { useState } from 'react';
 import Loader from '../Loader';
@@ -13,6 +14,11 @@ import ValidationService from '../../services/validationService';
 import FormatService from '../../services/formatService';
 import { erroresDeCampo, mensajeError } from '../../services/apiClient';
 import type { EstadoUsuario, Rol, Usuario } from '../../types';
+import Paginador from '../Paginador';
+import { usePaginacion } from '../../hooks/usePaginacion';
+import FormDialog from './FormDialog';
+import type { CampoForm } from './FormDialog';
+import ConfirmDialog from './ConfirmDialog';
 
 const ESTADOS: EstadoUsuario[] = ['ACTIVO', 'BLOQUEADO', 'SUSPENDIDO', 'ELIMINADO'];
 const ROLES_ASIGNABLES: Rol[] = ['CLIENTE', 'REPARTIDOR', 'VENDEDOR', 'BODEGUERO', 'SOPORTE'];
@@ -21,6 +27,8 @@ const UsersSection: React.FC = () => {
     const { mostrar } = useToast();
     const [rol, setRol] = useState<Rol | ''>('');
     const [crear, setCrear] = useState(false);
+    const [editando, setEditando] = useState<Usuario | null>(null);
+    const [porEliminar, setPorEliminar] = useState<Usuario | null>(null);
     const usuarios = useApi(() => AuthService.listarUsuarios({ rol }), [rol]);
     const V = ValidationService;
 
@@ -48,6 +56,36 @@ const UsersSection: React.FC = () => {
         }
     };
 
+    const camposEditar: CampoForm[] = [
+        { nombre: 'nombre', etiqueta: 'Nombre', reglas: [V.requerido('El nombre'), V.texto(2, 30)], atributos: { maxLength: 30 } },
+        { nombre: 'apellido', etiqueta: 'Apellido', reglas: [V.requerido('El apellido'), V.texto(2, 30)], atributos: { maxLength: 30 } },
+        { nombre: 'telefono', etiqueta: 'Teléfono', reglas: [V.telefono()], ayuda: 'Formato: +56 9 1234 5678', atributos: { maxLength: 16 } },
+        { nombre: 'rut', etiqueta: 'RUT', reglas: [V.rut()], formato: V.formatearRut.bind(V), atributos: { maxLength: 12 } },
+    ];
+
+    const guardarEdicion = async (v: Record<string, string>) => {
+        if (!editando) return;
+        const nuevo = await AuthService.actualizarUsuario(editando.id, {
+            nombre: v.nombre.trim(), apellido: v.apellido.trim(), telefono: v.telefono.trim(), rut: v.rut ? V.rutParaApi(v.rut) : '',
+        });
+        usuarios.setDatos((usuarios.datos ?? []).map((x) => (x.id === nuevo.id ? nuevo : x)));
+        mostrar(`Se guardaron los datos de ${nuevo.nombre} ${nuevo.apellido}`);
+        setEditando(null);
+    };
+
+    const eliminar = async () => {
+        if (!porEliminar) return;
+        const u = porEliminar;
+        setPorEliminar(null);
+        try {
+            await AuthService.eliminarUsuario(u.id);
+            mostrar(`${u.nombre} ${u.apellido} quedó eliminado`);
+            void usuarios.recargar();
+        } catch (e) {
+            mostrar(mensajeError(e), 'error');
+        }
+    };
+
     const guardar = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!form.validarTodo()) return;
@@ -70,6 +108,8 @@ const UsersSection: React.FC = () => {
             form.erroresServidor(erroresDeCampo(err), mensajeError(err));
         }
     };
+
+    const pag = usePaginacion(usuarios.datos);
 
     return (
         <section aria-labelledby="usuarios-titulo">
@@ -114,11 +154,12 @@ const UsersSection: React.FC = () => {
             <ErrorNotice mensaje={usuarios.error} onReintentar={usuarios.recargar} />
             {usuarios.cargando ? <Loader /> : (
                 <div className="table-wrap">
+                    <Paginador paginacion={pag} nombre="usuarios" />
                     <table>
                         <caption className="visually-hidden">Usuarios y roles</caption>
-                        <thead><tr><th scope="col">Correo</th><th scope="col">Nombre</th><th scope="col">Rol</th><th scope="col">Estado</th></tr></thead>
+                        <thead><tr><th scope="col">Correo</th><th scope="col">Nombre</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col"><span className="visually-hidden">Acciones</span></th></tr></thead>
                         <tbody>
-                            {(usuarios.datos ?? []).map((u) => (
+                            {pag.filas.map((u) => (
                                 <tr key={u.id}>
                                     <td>{u.email} {u.protegido && <span className="tag">Protegido</span>}</td>
                                     <td>{u.nombre} {u.apellido}</td>
@@ -141,11 +182,46 @@ const UsersSection: React.FC = () => {
                                             </select>
                                         )}
                                     </td>
+                                    <td className="crud__acciones">
+                                        {!u.protegido && (
+                                            <>
+                                                <button type="button" className="icon-btn" title="Editar" aria-label={`Editar a ${u.nombre} ${u.apellido}`} onClick={() => setEditando(u)}>
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+                                                </button>
+                                                {u.estado !== 'ELIMINADO' && (
+                                                    <button type="button" className="icon-btn danger" title="Eliminar" aria-label={`Eliminar a ${u.nombre} ${u.apellido}`} onClick={() => setPorEliminar(u)}>
+                                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                                                    </button>
+                                                )}
+                                            </>
+                                        )}
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {editando && (
+                <FormDialog
+                    titulo={`Editar a ${editando.nombre} ${editando.apellido}`}
+                    campos={camposEditar}
+                    iniciales={{ nombre: editando.nombre, apellido: editando.apellido, telefono: editando.telefono ?? '', rut: editando.rut ? V.formatearRut(editando.rut) : '' }}
+                    textoGuardar="Guardar cambios"
+                    editando
+                    onGuardar={guardarEdicion}
+                    onCerrar={() => setEditando(null)}
+                />
+            )}
+            {porEliminar && (
+                <ConfirmDialog
+                    titulo={`¿Eliminar a ${porEliminar.nombre} ${porEliminar.apellido}?`}
+                    mensaje={`La cuenta ${porEliminar.email} queda en estado «Eliminado»: no podrá iniciar sesión y se cierran sus sesiones abiertas.${porEliminar.rol === 'REPARTIDOR' ? ' Como es repartidor, queda fuera de servicio para nuevas rutas.' : ''} Puedes reactivarla cambiando su estado.`}
+                    textoConfirmar="Eliminar"
+                    onConfirmar={() => void eliminar()}
+                    onCancelar={() => setPorEliminar(null)}
+                />
             )}
         </section>
     );

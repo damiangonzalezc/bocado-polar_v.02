@@ -29,7 +29,6 @@ const Catalog: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Catálogo</h1>
-                <span className="tag">EP04 · EP05 · EP06</span>
             </div>
             <form className="filters" role="search" aria-label="Buscar productos" onSubmit={(e) => e.preventDefault()}>
                 <div className="field">

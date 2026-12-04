@@ -218,12 +218,31 @@ public class ClienteService {
         return n;
     }
 
+    @Transactional
+    public void eliminarNota(Long clienteId, Long notaId) {
+        Cliente c = obtener(clienteId);
+        boolean quitada = c.getNotas().removeIf(n -> n.getId().equals(notaId));
+        if (!quitada) {
+            throw new RecursoNoEncontradoException("El cliente " + clienteId + " no tiene la nota " + notaId);
+        }
+        repository.save(c);
+    }
+
     /* ---------- Compras y segmentación ---------- */
 
     /** Suma una compra entregada y recalcula el segmento (VIP / Frecuente / Nuevo). */
     @Transactional
     public Cliente registrarCompra(Long clienteId, BigDecimal monto) {
+        return registrarCompra(clienteId, monto, null);
+    }
+
+    /** Igual que el anterior, pero ignora un pedido que ya se había sumado. */
+    @Transactional
+    public Cliente registrarCompra(Long clienteId, BigDecimal monto, Long pedidoId) {
         Cliente c = obtener(clienteId);
+        if (pedidoId != null && !c.getPedidosContados().add(pedidoId)) {
+            return c;
+        }
         c.setGastoTotal(c.getGastoTotal().add(monto));
         c.setTotalPedidos(c.getTotalPedidos() + 1);
         c.setSegmento(calcularSegmento(c));

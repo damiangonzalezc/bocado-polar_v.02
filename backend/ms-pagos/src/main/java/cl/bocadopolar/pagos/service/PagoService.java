@@ -325,6 +325,12 @@ public class PagoService {
     /* =============== internos =============== */
 
     private void aprobar(Pago pago, boolean avisarPedido) {
+        // Un pedido no puede quedar con dos pagos aprobados (ej. transferencia confirmada después de pagar con Webpay)
+        boolean yaPagado = pagoRepository.findByPedidoIdOrderByFechaDesc(pago.getPedidoId()).stream()
+                .anyMatch(x -> !x.getId().equals(pago.getId()) && x.getEstado() == EstadoPago.APROBADO);
+        if (yaPagado) {
+            throw new ReglaNegocioException("Este pedido ya tiene un pago aprobado; este pago no se puede aprobar.");
+        }
         pago.setEstado(EstadoPago.APROBADO);
         pago.setActualizadoEn(Instant.now());
         pagoRepository.save(pago);

@@ -1,12 +1,13 @@
-// pages/Repartidor.tsx · Ruta del día del repartidor (EP19)
-// Turno con temperatura de salida, cuenta regresiva de 90 min (ms-frio), entregas con evidencia
-// (foto o firma) y cobro contra entrega, entregas fallidas y cierre de caja (ms-reparto).
+// pages/Repartidor.tsx · Ruta del día del repartidor
+// Turno con temperatura de salida, cuenta regresiva de la cadena de frío (ms-frio), próxima parada
+// destacada con llamar / navegar, entregas con evidencia (foto o firma) y cobro contra entrega,
+// entregas fallidas y cierre de caja (ms-reparto).
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FormField from '../components/FormField';
 import FormSummary from '../components/FormSummary';
-import ThemeToggle from '../components/ThemeToggle';
+import ProfileMenu from '../components/ProfileMenu';
 import Loader from '../components/Loader';
 import SignaturePad from '../components/SignaturePad';
 import { useAuth } from '../hooks/useAuth';
@@ -22,9 +23,24 @@ import type { CierreCaja, CuentaRegresiva, Parada, Ruta, TipoCobro, TipoIncidenc
 import '../styles/repartidor.css';
 
 const MAX_FOTO_BYTES = 2 * 1024 * 1024;
+type Pestana = 'pendientes' | 'hechas' | 'proximas';
+
+const mapa = (p: Parada) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.direccion}, ${p.comuna}, Chile`)}`;
+const telefono = (t: string) => `tel:${t.replace(/[^\d+]/g, '')}`;
+
+const Ico: React.FC<{ d: string }> = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const I_TEL = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2';
+const I_MAPA = 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z';
+const I_FRIO = 'M12 2v20M4 6l16 12M20 6L4 18M9 3l3 3 3-3M9 21l3-3 3 3';
+const I_CAMION = 'M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
+
+const saludo = (ahora: Date) => {
+    const h = ahora.getHours();
+    return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
+};
 
 const Repartidor: React.FC = () => {
-    const { usuario, logout } = useAuth();
+    const { usuario } = useAuth();
     const { mostrar } = useToast();
     const [turno, setTurno] = useState<Turno | null>(null);
     const [ruta, setRuta] = useState<Ruta | null>(null);
@@ -36,6 +52,8 @@ const Repartidor: React.FC = () => {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
     const [abierta, setAbierta] = useState<{ id: number; modo: 'entregar' | 'fallida' } | null>(null);
+    const [pestana, setPestana] = useState<Pestana>('pendientes');
+    const [ahora] = useState(() => new Date());
     const repartidorId = usuario?.id ?? 0;
 
     const cargar = useCallback(async () => {
@@ -70,124 +88,218 @@ const Repartidor: React.FC = () => {
         return () => clearInterval(t);
     }, [turno]);
 
-    if (cargando) return <Shell onSalir={logout}><Loader texto="Cargando tu ruta…" /></Shell>;
+    if (cargando) return <Shell><Loader texto="Cargando tu ruta…" /></Shell>;
 
-    const paradas = ruta?.paradas ?? [];
+    const paradas = [...(ruta?.paradas ?? [])].sort((a, b) => a.orden - b.orden);
+    const pendientes = paradas.filter((p) => p.estado === 'PENDIENTE');
+    const hechas = paradas.filter((p) => p.estado !== 'PENDIENTE');
+    const entregadas = paradas.filter((p) => p.estado === 'ENTREGADA').length;
+    const fallidas = paradas.length - pendientes.length - entregadas;
+    const avance = paradas.length ? Math.round((hechas.length / paradas.length) * 100) : 0;
+    const porCobrar = pendientes.filter((p) => p.cobrarAlEntregar).reduce((s, p) => s + (p.montoACobrar ?? 0), 0);
+    const siguiente = pendientes[0];
 
-    const cuantas = (estado: Parada['estado']) => paradas.filter((p) => p.estado === estado).length;
+    const listo = (texto: string, tipo?: 'ok' | 'error') => {
+        setAbierta(null);
+        mostrar(texto, tipo);
+        void cargar();
+    };
+
+    const acciones = (p: Parada, destacada = false) => {
+        if (!turno) return <p className="muted driver-hint">Inicia tu turno para registrar esta entrega.</p>;
+        if (abierta?.id === p.id) {
+            return abierta.modo === 'entregar'
+                ? <FormEntrega parada={p} turno={turno} repartidorId={repartidorId} onCancelar={() => setAbierta(null)} onListo={() => listo('Entrega registrada')} />
+                : <FormFallida parada={p} turno={turno} repartidorId={repartidorId} onCancelar={() => setAbierta(null)} onListo={() => listo('Incidencia registrada', 'error')} />;
+        }
+        return (
+            <div className={`stop-actions${destacada ? ' big' : ''}`}>
+                <button type="button" className="btn driver-ok" onClick={() => setAbierta({ id: p.id, modo: 'entregar' })}>✓ Entregar</button>
+                <button type="button" className="btn secondary" onClick={() => setAbierta({ id: p.id, modo: 'fallida' })}>No se pudo</button>
+            </div>
+        );
+    };
 
     return (
-        <Shell onSalir={logout}>
-            <h1>Ruta del día</h1>
-            {error && <p className="notice error" role="alert">{error} <button type="button" className="link" onClick={cargar}>Reintentar</button></p>}
-
-            {cierre && <ResumenCierre cierre={cierre} />}
-
-            {!turno && !cierre && <IniciarTurno repartidorId={repartidorId} ruta={ruta} onIniciado={(t) => { setTurno(t); void cargar(); }} />}
-
-            {turno && (
-                <>
-                    <p className={`notice ${turno.alertaTemperatura ? 'error' : ''}`}>
-                        {ruta ? `Ruta ${ruta.codigo} · ${ruta.vehiculo?.tipo ?? 'Vehículo refrigerado'} ${ruta.vehiculo?.patente ?? ''}` : 'Sin ruta asignada hoy'}
-                        {' · '}caja a {turno.tempCajaInicial}°C{turno.alertaTemperatura && ' (sobre el umbral RN-01: revisa la caja)'}
-                    </p>
-                    {turnoViejo && (
-                        <p className="notice warning" role="status">
-                            Tienes un turno abierto desde el {FormatService.fechaHora(turno.inicio)}. Ciérralo con «Cerrar turno y rendir caja» y luego inicia el de hoy.
-                        </p>
-                    )}
-                    {cuenta && !turnoViejo && (
-                        <p className={`notice ${cuenta.excedida ? 'error' : cuenta.debeAvisar ? 'warning' : 'success'}`} role="status">
-                            {cuenta.excedida
-                                ? `Se superaron los ${cuenta.limiteMin} min de ruta: riesgo para la cadena de frío.`
-                                : `Quedan ${cuenta.minutosRestantes} min de los ${cuenta.limiteMin} permitidos en ruta.`}
-                        </p>
-                    )}
-                </>
-            )}
-
-            <div className="driver-stats" aria-label="Resumen de entregas">
-                <div><div className="metric">{cuantas('PENDIENTE')}</div><small>Pendientes</small></div>
-                <div><div className="metric">{cuantas('ENTREGADA')}</div><small>Entregados</small></div>
-                <div><div className="metric">{cuantas('FALLIDA')}</div><small>Fallidos</small></div>
-            </div>
-
-            <section aria-label="Entregas asignadas">
-                {paradas.length === 0 && <p className="empty">No hay entregas asignadas por ahora.</p>}
-                {paradas.map((p) => (
-                    <article key={p.id} className={`route-item${p.estado !== 'PENDIENTE' ? ' done' : ''}`}>
-                        <h3>{p.orden}. {p.codigoPedido ?? `Pedido ${p.pedidoId}`}</h3>
-                        <p>
-                            {p.cliente && <><strong>{p.cliente}</strong><br /></>}
-                            {p.direccion}, {p.comuna}
-                            <br />
-                            <small className="muted">{p.horario} {p.referencia && `· ${p.referencia}`} {p.telefono && `· ${p.telefono}`}</small>
-                        </p>
-                        {p.cobrarAlEntregar && p.estado === 'PENDIENTE' && <p className="tag warning">Cobrar {FormatService.dinero(p.montoACobrar)}</p>}
-                        {p.estado === 'ENTREGADA' && <p className="status ok">✔ Entregado</p>}
-                        {p.estado === 'FALLIDA' && <p className="status bad">✖ No entregado: {p.motivoFalla}</p>}
-                        {p.estado === 'PENDIENTE' && turno && (
-                            abierta?.id === p.id ? (
-                                abierta.modo === 'entregar' ? (
-                                    <FormEntrega parada={p} turno={turno} repartidorId={repartidorId} onCancelar={() => setAbierta(null)} onListo={() => { setAbierta(null); mostrar('Entrega registrada'); void cargar(); }} />
-                                ) : (
-                                    <FormFallida parada={p} turno={turno} repartidorId={repartidorId} onCancelar={() => setAbierta(null)} onListo={() => { setAbierta(null); mostrar('Incidencia registrada', 'error'); void cargar(); }} />
-                                )
-                            ) : (
-                                <>
-                                    <button type="button" className="btn warning driver-btn" onClick={() => setAbierta({ id: p.id, modo: 'entregar' })}>Registrar entrega</button>
-                                    <button type="button" className="btn secondary driver-btn" onClick={() => setAbierta({ id: p.id, modo: 'fallida' })}>No se pudo entregar</button>
-                                </>
-                            )
-                        )}
-                        {p.estado === 'PENDIENTE' && !turno && <p className="muted">Inicia tu turno para registrar entregas.</p>}
-                    </article>
-                ))}
+        <Shell>
+            <section className="driver-hero" aria-labelledby="ruta-titulo">
+                <p className="driver-hero__hola">{saludo(ahora)}, {usuario?.nombre ?? 'repartidor'}</p>
+                <h1 id="ruta-titulo">{ruta ? `Ruta ${ruta.codigo}` : 'Ruta del día'}</h1>
+                <p className="driver-hero__sub">
+                    {ahora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
+                    {ruta?.horaSalida && ` · salida ${ruta.horaSalida.slice(0, 5)}`}
+                </p>
+                <div className="driver-chips">
+                    <span className="d-chip"><Ico d={I_CAMION} />{ruta?.vehiculo ? `${ruta.vehiculo.tipo} · ${ruta.vehiculo.patente}` : 'Sin vehículo'}</span>
+                    {turno && <span className={`d-chip${turno.alertaTemperatura ? ' bad' : ''}`}><Ico d={I_FRIO} />Caja {turno.tempCajaInicial}°C</span>}
+                    {turno ? <span className="d-chip ok">● En turno</span> : <span className="d-chip">Turno sin iniciar</span>}
+                </div>
+                {paradas.length > 0 && (
+                    <div className="driver-progress">
+                        <div className="driver-progress__txt"><strong>{hechas.length} de {paradas.length}</strong> paradas · {avance}%</div>
+                        <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={avance} aria-label="Avance de la ruta">
+                            <div style={{ width: `${avance}%` }} />
+                        </div>
+                    </div>
+                )}
             </section>
 
-            {proximas.length > 0 && (
-                <section aria-labelledby="proximas-titulo">
-                    <h2 id="proximas-titulo">Próximas entregas</h2>
-                    <p className="muted">Pedidos que el administrador ya te asignó. Podrás registrarlos el día de la entrega.</p>
-                    {proximas.map((r) => (
-                        <div key={r.id} className="card">
-                            <h3>{FormatService.fecha(r.fecha)} · Ruta {r.codigo}</h3>
-                            <p className="muted">
-                                Salida {r.horaSalida?.slice(0, 5)} · {r.vehiculo ? `${r.vehiculo.tipo} ${r.vehiculo.patente}` : 'vehículo por asignar'} · {r.paradas.length} parada{r.paradas.length === 1 ? '' : 's'}
-                            </p>
-                            {r.paradas.map((p) => (
-                                <article key={p.id} className="route-item">
-                                    <h3>{p.orden}. {p.codigoPedido ?? `Pedido ${p.pedidoId}`}</h3>
-                                    <p>
-                                        {p.cliente && <><strong>{p.cliente}</strong><br /></>}
-                                        {p.direccion}, {p.comuna}
-                                        <br />
-                                        <small className="muted">{p.horario} {p.referencia && `· ${p.referencia}`}</small>
-                                    </p>
-                                    {p.cobrarAlEntregar && <p className="tag warning">Cobrar {FormatService.dinero(p.montoACobrar)}</p>}
-                                </article>
-                            ))}
-                        </div>
+            {error && <p className="notice error" role="alert">{error} <button type="button" className="link" onClick={cargar}>Reintentar</button></p>}
+            {cierre && <ResumenCierre cierre={cierre} />}
+            {!turno && !cierre && <IniciarTurno repartidorId={repartidorId} ruta={ruta} onIniciado={(t) => { setTurno(t); void cargar(); }} />}
+
+            {turno?.alertaTemperatura && <p className="notice error" role="alert">La caja salió sobre el máximo permitido (-15 °C). Revisa el equipo de frío antes de seguir.</p>}
+            {turnoViejo && turno && (
+                <p className="notice warning" role="status">
+                    Tienes un turno abierto desde el {FormatService.fechaHora(turno.inicio)}. Ciérralo abajo con «Cerrar turno» y luego inicia el de hoy.
+                </p>
+            )}
+            {cuenta && !turnoViejo && <PanelFrio cuenta={cuenta} />}
+
+            <div className="driver-stats" aria-label="Resumen de entregas">
+                <div><span className="metric">{pendientes.length}</span><small>Pendientes</small></div>
+                <div className="ok"><span className="metric">{entregadas}</span><small>Entregadas</small></div>
+                <div className="bad"><span className="metric">{fallidas}</span><small>Fallidas</small></div>
+                <div className="cash"><span className="metric">{FormatService.dinero(porCobrar)}</span><small>Por cobrar</small></div>
+            </div>
+
+            <nav className="driver-tabs" aria-label="Paradas">
+                {([
+                    ['pendientes', `Pendientes (${pendientes.length})`],
+                    ['hechas', `Hechas (${hechas.length})`],
+                    ['proximas', `Próximos días (${proximas.length})`],
+                ] as const).map(([id, texto]) => (
+                    <button key={id} type="button" className={pestana === id ? 'on' : ''} aria-pressed={pestana === id} onClick={() => setPestana(id)}>{texto}</button>
+                ))}
+            </nav>
+
+            {pestana === 'pendientes' && (
+                <section aria-label="Entregas pendientes">
+                    {paradas.length === 0 && <p className="empty">No hay entregas asignadas para hoy.</p>}
+                    {paradas.length > 0 && !siguiente && <p className="notice success">¡Ruta completa! Ya puedes cerrar tu turno y rendir la caja.</p>}
+                    {siguiente && (
+                        <article className="next-stop" aria-labelledby={`stop-${siguiente.id}`}>
+                            <p className="next-stop__label">Próxima parada · {siguiente.orden} de {paradas.length}</p>
+                            <ParadaInfo p={siguiente} titulo={`stop-${siguiente.id}`} />
+                            <div className="contact-row">
+                                {siguiente.telefono && <a className="btn secondary" href={telefono(siguiente.telefono)}><Ico d={I_TEL} />Llamar</a>}
+                                <a className="btn secondary" href={mapa(siguiente)} target="_blank" rel="noreferrer"><Ico d={I_MAPA} />Cómo llegar</a>
+                            </div>
+                            {acciones(siguiente, true)}
+                        </article>
+                    )}
+                    {pendientes.slice(1).length > 0 && <h2 className="driver-sub">Después</h2>}
+                    {pendientes.slice(1).map((p) => (
+                        <article key={p.id} className="route-item" aria-labelledby={`stop-${p.id}`}>
+                            <span className="stop-num" aria-hidden="true">{p.orden}</span>
+                            <div className="route-item__body">
+                                <ParadaInfo p={p} titulo={`stop-${p.id}`} />
+                                <div className="contact-row small">
+                                    {p.telefono && <a className="icon-link" href={telefono(p.telefono)} aria-label={`Llamar a ${p.cliente ?? 'cliente'}`}><Ico d={I_TEL} /></a>}
+                                    <a className="icon-link" href={mapa(p)} target="_blank" rel="noreferrer" aria-label={`Cómo llegar a ${p.direccion}`}><Ico d={I_MAPA} /></a>
+                                </div>
+                                {acciones(p)}
+                            </div>
+                        </article>
                     ))}
                 </section>
             )}
 
-            {turno && <CerrarTurno turno={turno} onCerrado={(c) => { setCierre(c); setTurno(null); void cargar(); }} />}
-            <Link className="btn secondary driver-btn" to="/">Volver al portal</Link>
+            {pestana === 'hechas' && (
+                <section aria-label="Entregas realizadas">
+                    {hechas.length === 0 && <p className="empty">Todavía no registras entregas.</p>}
+                    {hechas.map((p) => (
+                        <article key={p.id} className={`route-item done ${p.estado === 'ENTREGADA' ? 'ok' : 'bad'}`}>
+                            <span className="stop-num" aria-hidden="true">{p.estado === 'ENTREGADA' ? '✓' : '✕'}</span>
+                            <div className="route-item__body">
+                                <h3>{p.codigoPedido ?? `Pedido ${p.pedidoId}`}</h3>
+                                <p className="muted">{p.cliente ? `${p.cliente} · ` : ''}{p.direccion}, {p.comuna}</p>
+                                {p.estado === 'ENTREGADA'
+                                    ? <span className="status ok">Entregado{p.cobrarAlEntregar ? ` · cobrado ${FormatService.dinero(p.montoACobrar)}` : ''}</span>
+                                    : <span className="status bad">No entregado: {p.motivoFalla}</span>}
+                            </div>
+                        </article>
+                    ))}
+                </section>
+            )}
+
+            {pestana === 'proximas' && (
+                <section aria-label="Próximas rutas">
+                    {proximas.length === 0 && <p className="empty">No tienes rutas asignadas para los próximos días.</p>}
+                    {proximas.length > 0 && <p className="muted">Podrás registrar estas entregas el día de la ruta.</p>}
+                    {proximas.map((r) => (
+                        <details key={r.id} className="card future-route">
+                            <summary>
+                                <strong>{FormatService.fecha(r.fecha)} · Ruta {r.codigo}</strong>
+                                <small className="muted">Salida {r.horaSalida?.slice(0, 5)} · {r.vehiculo ? `${r.vehiculo.tipo} ${r.vehiculo.patente}` : 'vehículo por asignar'} · {r.paradas.length} parada{r.paradas.length === 1 ? '' : 's'}</small>
+                            </summary>
+                            {[...r.paradas].sort((a, b) => a.orden - b.orden).map((p) => (
+                                <div key={p.id} className="route-item compact">
+                                    <span className="stop-num" aria-hidden="true">{p.orden}</span>
+                                    <div className="route-item__body"><ParadaInfo p={p} /></div>
+                                </div>
+                            ))}
+                        </details>
+                    ))}
+                </section>
+            )}
+
+            {turno && <CerrarTurno turno={turno} pendientes={pendientes.length} onCerrado={(c) => { setCierre(c); setTurno(null); void cargar(); }} />}
+            <Link className="btn ghost driver-btn" to="/">Volver al portal</Link>
         </Shell>
     );
 };
 
 /* ---------------- Piezas de la vista ---------------- */
 
-const Shell: React.FC<{ children: React.ReactNode; onSalir: () => Promise<void> }> = ({ children, onSalir }) => (
+const ParadaInfo: React.FC<{ p: Parada; titulo?: string }> = ({ p, titulo }) => (
+    <div className="stop-info">
+        <h3 id={titulo}>{p.cliente ?? p.codigoPedido ?? `Pedido ${p.pedidoId}`}</h3>
+        <p className="stop-info__dir">{p.direccion}, {p.comuna}</p>
+        {p.referencia && <p className="muted stop-info__ref">{p.referencia}</p>}
+        <div className="driver-chips">
+            {p.codigoPedido && p.cliente && <span className="d-chip">{p.codigoPedido}</span>}
+            {p.horario && <span className="d-chip">🕑 {p.horario}</span>}
+            {p.cobrarAlEntregar
+                ? <span className="d-chip warn">Cobrar {FormatService.dinero(p.montoACobrar)}</span>
+                : <span className="d-chip ok">Pagado</span>}
+        </div>
+    </div>
+);
+
+const PanelFrio: React.FC<{ cuenta: CuentaRegresiva }> = ({ cuenta }) => {
+    const restante = Math.max(0, cuenta.minutosRestantes);
+    const pct = cuenta.limiteMin ? Math.min(100, Math.round((restante / cuenta.limiteMin) * 100)) : 0;
+    const nivel = cuenta.excedida ? 'bad' : cuenta.debeAvisar ? 'warn' : '';
+    const hh = Math.floor(restante / 60);
+    const mm = String(restante % 60).padStart(2, '0');
+    return (
+        <section className={`card cold-panel ${nivel}`} aria-label="Cadena de frío" role="status">
+            <div className="cold-panel__top">
+                <div>
+                    <small className="muted">Cadena de frío</small>
+                    <div className={`timer ${nivel}`}>{cuenta.excedida ? '00:00' : `${hh}:${mm}`}</div>
+                </div>
+                <p className="cold-panel__msg">
+                    {cuenta.excedida
+                        ? `Se superaron los ${cuenta.limiteMin} min en ruta: prioriza las entregas que quedan.`
+                        : cuenta.debeAvisar
+                            ? `Quedan menos de ${cuenta.umbralAvisoMin} min: apura las últimas paradas.`
+                            : `de ${cuenta.limiteMin} min permitidos fuera de la cámara.`}
+                </p>
+            </div>
+            <div className="progress"><div style={{ width: `${pct}%` }} /></div>
+        </section>
+    );
+};
+
+const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <>
         <a className="skip-link" href="#contenido">Saltar al contenido</a>
         <header className="driver-header">
-            <Link className="brand" to="/"><img src="/img/logo.svg" alt="" width={32} height={32} /> BOCADO_Polar · Repartidor</Link>
+            <Link className="brand" to="/"><img src="/img/logo.svg" alt="" width={32} height={32} /> BOCADO_Polar <span className="driver-header__rol">Repartidor</span></Link>
             <div className="auth-slot">
-                <ThemeToggle />
-                <button type="button" className="btn secondary small" onClick={() => void onSalir()}>Salir</button>
+                <ProfileMenu />
             </div>
         </header>
         <main id="contenido" className="container">
@@ -315,7 +427,7 @@ const FormEntrega: React.FC<FormParadaProps> = ({ parada, turno, repartidorId, o
     };
 
     return (
-        <form className="form" noValidate onSubmit={enviar} aria-label={`Registrar entrega de ${parada.codigoPedido}`}>
+        <form className="form stop-form" noValidate onSubmit={enviar} aria-label={`Registrar entrega de ${parada.codigoPedido}`}>
             <FormSummary mensaje={form.resumen} />
             <FormField id={`${pre}recibidoPor`} label="Recibido por" error={form.errores.recibidoPor}>
                 <input {...form.campo('recibidoPor')} type="text" />
@@ -390,7 +502,7 @@ const FormFallida: React.FC<FormParadaProps> = ({ parada, turno, repartidorId, o
     };
 
     return (
-        <form className="form" noValidate onSubmit={enviar} aria-label={`Entrega fallida de ${parada.codigoPedido}`}>
+        <form className="form stop-form" noValidate onSubmit={enviar} aria-label={`Entrega fallida de ${parada.codigoPedido}`}>
             <FormSummary mensaje={form.resumen} />
             <FormField id={`${pre}tipo`} label="Motivo">
                 <select {...form.campo('tipo', 'select')}>
@@ -409,7 +521,7 @@ const FormFallida: React.FC<FormParadaProps> = ({ parada, turno, repartidorId, o
     );
 };
 
-const CerrarTurno: React.FC<{ turno: Turno; onCerrado: (c: CierreCaja) => void }> = ({ turno, onCerrado }) => {
+const CerrarTurno: React.FC<{ turno: Turno; pendientes: number; onCerrado: (c: CierreCaja) => void }> = ({ turno, pendientes, onCerrado }) => {
     const [abierto, setAbierto] = useState(false);
     const [enviando, setEnviando] = useState(false);
     const form = useForm(
@@ -438,6 +550,7 @@ const CerrarTurno: React.FC<{ turno: Turno; onCerrado: (c: CierreCaja) => void }
     return (
         <form className="form card" noValidate onSubmit={enviar} aria-label="Cerrar turno">
             <h2>Cierre de caja</h2>
+            {pendientes > 0 && <p className="notice warning">Aún tienes {pendientes} parada{pendientes === 1 ? '' : 's'} sin registrar. Márcalas como entregadas o fallidas antes de cerrar.</p>}
             <FormSummary mensaje={form.resumen} />
             <FormField id="cierre-efectivo" label="Efectivo que entregas (CLP)" hint="Suma de los cobros en efectivo del día." error={form.errores.efectivo}>
                 <input {...form.campo('efectivo')} type="number" min={0} step={100} />

@@ -1,4 +1,5 @@
-// components/admin/InventorySection.tsx · Inventario por lote en orden FEFO, ajustes, bloqueo y alertas (ms-inventario)
+// components/admin/InventorySection.tsx · Inventario por lote en orden FEFO: registrar, editar, ajustar, bloquear,
+// eliminar y alertas de stock (ms-inventario)
 
 import React, { useMemo, useState } from 'react';
 import Loader from '../Loader';
@@ -15,6 +16,11 @@ import ValidationService from '../../services/validationService';
 import FormatService from '../../services/formatService';
 import { erroresDeCampo, mensajeError } from '../../services/apiClient';
 import type { Lote, TipoMovimiento } from '../../types';
+import Paginador from '../Paginador';
+import { usePaginacion } from '../../hooks/usePaginacion';
+import FormDialog from './FormDialog';
+import type { CampoForm } from './FormDialog';
+import ConfirmDialog from './ConfirmDialog';
 
 const VenceTag: React.FC<{ dias: number }> = ({ dias }) =>
     dias < 0 ? <span className="tag danger">Vencido</span>
@@ -30,6 +36,9 @@ const InventorySection: React.FC = () => {
     const productos = useApi(() => CatalogoService.listarProductos(true));
     const [ajuste, setAjuste] = useState<{ lote: Lote; tipo: TipoMovimiento; kg: string; motivo: string } | null>(null);
     const [registrar, setRegistrar] = useState(false);
+    const [editando, setEditando] = useState<Lote | null>(null);
+    const [porBloquear, setPorBloquear] = useState<Lote | null>(null);
+    const [porEliminar, setPorEliminar] = useState<Lote | null>(null);
     const V = ValidationService;
 
     const ordenFefo = useMemo(
@@ -97,10 +106,45 @@ const InventorySection: React.FC = () => {
         if (await accion(() => InventarioService.ajustar(ajuste.lote.id, ajuste.tipo, kg, ajuste.motivo.trim(), usuario?.id), 'Stock ajustado')) setAjuste(null);
     };
 
-    const bloquear = (l: Lote) => {
-        const motivo = window.prompt(`Motivo del bloqueo del lote ${l.codigoLote}:`, 'Revisión de cadena de frío');
-        if (motivo && motivo.trim()) void accion(() => InventarioService.bloquear(l.id, motivo.trim()), 'Lote bloqueado');
+    const bloquear = (l: Lote) => setPorBloquear(l);
+
+    const camposEditar: CampoForm[] = [
+        { nombre: 'codigoLote', etiqueta: 'Código del lote', reglas: [V.requerido('El código'), V.codigoLote()], formato: (v) => v.trim().toUpperCase(), atributos: { maxLength: 16 } },
+        { nombre: 'vencimiento', etiqueta: 'Vencimiento', tipo: 'date', reglas: [V.requerido('El vencimiento')] },
+        { nombre: 'tempAlmacenaje', etiqueta: 'Temperatura de almacenaje (°C)', tipo: 'number', reglas: [V.rango(-40, 10, '°C')], ayuda: 'Sobre -15 °C se considera fuera de rango (RN-01).', atributos: { step: 0.5 } },
+    ];
+    const camposBloqueo: CampoForm[] = [
+        { nombre: 'motivo', etiqueta: 'Motivo del bloqueo', tipo: 'textarea', reglas: [V.requerido('El motivo'), V.largo(3, 200)] },
+    ];
+
+    const guardarEdicion = async (v: Record<string, string>) => {
+        if (!editando) return;
+        await InventarioService.actualizarLote(editando.id, {
+            codigoLote: v.codigoLote.trim().toUpperCase(),
+            vencimiento: v.vencimiento,
+            tempAlmacenaje: v.tempAlmacenaje ? V.numero(v.tempAlmacenaje) : undefined,
+        });
+        mostrar(`Lote ${v.codigoLote.trim().toUpperCase()} actualizado`);
+        setEditando(null);
+        recargarTodo();
     };
+
+    const guardarBloqueo = async (v: Record<string, string>) => {
+        if (!porBloquear) return;
+        await InventarioService.bloquear(porBloquear.id, v.motivo.trim());
+        mostrar(`Lote ${porBloquear.codigoLote} bloqueado`);
+        setPorBloquear(null);
+        recargarTodo();
+    };
+
+    const eliminarLote = async () => {
+        if (!porEliminar) return;
+        const l = porEliminar;
+        setPorEliminar(null);
+        await accion(() => InventarioService.eliminarLote(l.id), `Lote ${l.codigoLote} eliminado`);
+    };
+
+    const pagLotes = usePaginacion(ordenFefo);
 
     return (
         <section aria-labelledby="inv-titulo">
@@ -168,11 +212,14 @@ const InventorySection: React.FC = () => {
             <ErrorNotice mensaje={lotes.error} onReintentar={lotes.recargar} />
             {lotes.cargando ? <Loader /> : (
                 <div className="table-wrap">
+                    <Paginador paginacion={pagLotes} nombre="lotes" />
                     <table>
                         <caption className="visually-hidden">Inventario por lote</caption>
                         <thead><tr><th scope="col">Producto</th><th scope="col">Lote</th><th scope="col">Stock</th><th scope="col">Vence</th><th scope="col">FEFO</th><th scope="col">Temp.</th><th scope="col">Acciones</th></tr></thead>
                         <tbody>
-                            {ordenFefo.map((l, i) => (
+                            {pagLotes.filas.map((l, idx) => {
+                                const i = pagLotes.desde - 1 + idx;
+                                return (
                                 <React.Fragment key={l.id}>
                                     <tr>
                                         <td>{l.productoNombre}</td>
@@ -187,6 +234,12 @@ const InventorySection: React.FC = () => {
                                                 {l.bloqueado
                                                     ? <button type="button" className="btn secondary small" onClick={() => accion(() => InventarioService.desbloquear(l.id), 'Lote desbloqueado')}>Desbloquear</button>
                                                     : <button type="button" className="btn danger small" onClick={() => bloquear(l)}>Bloquear</button>}
+                                                <button type="button" className="icon-btn" title="Editar" aria-label={`Editar el lote ${l.codigoLote}`} onClick={() => setEditando(l)}>
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+                                                </button>
+                                                <button type="button" className="icon-btn danger" title="Eliminar" aria-label={`Eliminar el lote ${l.codigoLote}`} onClick={() => setPorEliminar(l)}>
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -220,10 +273,42 @@ const InventorySection: React.FC = () => {
                                         </tr>
                                     )}
                                 </React.Fragment>
-                            ))}
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {editando && (
+                <FormDialog
+                    titulo={`Editar lote ${editando.codigoLote}`}
+                    campos={camposEditar}
+                    iniciales={{ codigoLote: editando.codigoLote, vencimiento: editando.vencimiento, tempAlmacenaje: editando.tempAlmacenaje !== undefined && editando.tempAlmacenaje !== null ? String(editando.tempAlmacenaje) : '' }}
+                    textoGuardar="Guardar cambios"
+                    editando
+                    onGuardar={guardarEdicion}
+                    onCerrar={() => setEditando(null)}
+                />
+            )}
+            {porBloquear && (
+                <FormDialog
+                    titulo={`Bloquear lote ${porBloquear.codigoLote}`}
+                    campos={camposBloqueo}
+                    iniciales={{ motivo: 'Revisión de cadena de frío' }}
+                    textoGuardar="Bloquear lote"
+                    onGuardar={guardarBloqueo}
+                    onCerrar={() => setPorBloquear(null)}
+                />
+            )}
+            {porEliminar && (
+                <ConfirmDialog
+                    titulo={`¿Eliminar el lote ${porEliminar.codigoLote}?`}
+                    mensaje={`Tiene ${FormatService.kg(porEliminar.stockKg)} kg${porEliminar.reservadoKg > 0 ? ` (${FormatService.kg(porEliminar.reservadoKg)} kg reservados para pedidos)` : ''}. Si el lote tiene reservas, el sistema no dejará borrarlo. Para dar de baja kilos usa «Ajustar» con tipo Merma.`}
+                    textoConfirmar="Eliminar lote"
+                    onConfirmar={() => void eliminarLote()}
+                    onCancelar={() => setPorEliminar(null)}
+                />
             )}
         </section>
     );

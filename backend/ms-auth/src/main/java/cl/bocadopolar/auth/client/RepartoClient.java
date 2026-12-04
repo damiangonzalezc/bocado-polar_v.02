@@ -8,7 +8,7 @@ import org.springframework.web.client.RestClient;
 
 import cl.bocadopolar.auth.model.Usuario;
 
-/** Al crear un usuario REPARTIDOR se registra su ficha en ms-reparto. */
+/** Mantiene la ficha del repartidor en ms-reparto al crear, editar o eliminar un usuario REPARTIDOR. */
 @Component
 public class RepartoClient {
 
@@ -26,6 +26,26 @@ public class RepartoClient {
                         "nombre", u.nombreCompleto(),
                         "email", u.getEmail(),
                         "rut", u.getRut() == null ? "" : u.getRut()))
+                .retrieve()
+                .toBodilessEntity());
+    }
+
+    public void actualizarRepartidor(Usuario u) {
+        Remoto.intentar("ms-reparto", () -> http.put()
+                .uri("/api/v1/repartidores/{id}", u.getId())
+                .body(Map.of(
+                        "nombre", u.nombreCompleto(),
+                        "email", u.getEmail(),
+                        "rut", u.getRut() == null ? "" : u.getRut()))
+                .retrieve()
+                .toBodilessEntity());
+    }
+
+    /** Un repartidor eliminado o bloqueado queda «Fuera de servicio» para que no se le asignen rutas. */
+    public void fueraDeServicio(Long usuarioId) {
+        Remoto.intentar("ms-reparto", () -> http.patch()
+                .uri("/api/v1/repartidores/{id}/disponibilidad", usuarioId)
+                .body(Map.of("disponibilidad", "FUERA_SERVICIO"))
                 .retrieve()
                 .toBodilessEntity());
     }

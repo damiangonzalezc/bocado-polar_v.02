@@ -150,12 +150,18 @@ public class ClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.agregarNota(id, req));
     }
 
+    @DeleteMapping("/{id}/notas/{notaId}")
+    public ResponseEntity<Void> eliminarNota(@PathVariable("id") Long id, @PathVariable("notaId") Long notaId) {
+        service.eliminarNota(id, notaId);
+        return ResponseEntity.noContent().build();
+    }
+
     /* ---------- Compras y segmentación ---------- */
 
     /** Uso interno (ms-pedidos): suma la compra entregada y recalcula el segmento. */
     @PostMapping("/{id}/compras")
     public Cliente registrarCompra(@PathVariable("id") Long id, @Valid @RequestBody CompraRequest req) {
-        return service.registrarCompra(id, req.monto());
+        return service.registrarCompra(id, req.monto(), req.pedidoId());
     }
 
     @PostMapping("/segmentar")

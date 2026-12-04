@@ -1,7 +1,7 @@
 // services/inventarioService.ts · ms-inventario (stock, lotes FEFO, ajustes y alertas)
 
 import apiClient from './apiClient';
-import type { AlertaStock, Lote, LoteData, StockProducto, TipoMovimiento } from '../types';
+import type { AlertaStock, Lote, LoteData, LoteUpdateData, StockProducto, TipoMovimiento } from '../types';
 
 class InventarioService {
     /** Público: stock disponible de todos los productos. */
@@ -54,6 +54,15 @@ class InventarioService {
 
     static async resolverAlerta(id: number): Promise<void> {
         await apiClient.patch(`/alertas-stock/${id}/resolver`);
+    }
+
+    static async actualizarLote(id: number, datos: LoteUpdateData): Promise<Lote> {
+        const { data } = await apiClient.put<Lote>(`/lotes/${id}`, datos);
+        return data;
+    }
+
+    static async eliminarLote(id: number): Promise<void> {
+        await apiClient.delete(`/lotes/${id}`);
     }
 }
 

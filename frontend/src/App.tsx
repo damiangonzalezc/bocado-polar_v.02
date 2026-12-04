@@ -7,6 +7,7 @@ import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './components/ToastNotification';
 import ProtectedRoute from './components/ProtectedRoute';
 import StoreLayout from './components/StoreLayout';
+import IntroAgua from './components/IntroAgua';
 import ReporteService from './services/reporteService';
 
 // Pages
@@ -84,6 +85,7 @@ const App: React.FC = () => {
 
     return (
         <BrowserRouter>
+            <IntroAgua />
             <ToastProvider>
                 <AuthProvider>
                     <CartProvider>

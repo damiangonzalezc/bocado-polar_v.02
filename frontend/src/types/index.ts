@@ -53,6 +53,13 @@ export interface RegistroData {
     rut: string;
 }
 
+export interface UsuarioUpdateData {
+    nombre: string;
+    apellido: string;
+    telefono: string;
+    rut: string;
+}
+
 export interface UsuarioAdminData {
     nombre: string;
     apellido: string;
@@ -111,6 +118,12 @@ export interface DireccionData {
 }
 
 /* ============ ms-catalogo ============ */
+
+export interface Atributo {
+    id: number;
+    nombre: string;
+    valores: string[];
+}
 
 export interface Categoria {
     id: number;
@@ -197,6 +210,12 @@ export interface AlertaStock {
     stockActual: number;
     atendida: boolean;
     fecha: string;
+}
+
+export interface LoteUpdateData {
+    codigoLote: string;
+    vencimiento: string;
+    tempAlmacenaje?: number;
 }
 
 export interface LoteData {
@@ -396,6 +415,22 @@ export interface Cupon {
     vence: string;
 }
 
+/** Canal de marketing (ms-marketing): visitas, pedidos e ingresos por canal. */
+export interface CanalMarketing {
+    id: number;
+    canal: string;
+    visitas: number;
+    pedidos: number;
+    ingresos: number;
+}
+
+export interface CanalData {
+    canal: string;
+    visitas: number;
+    pedidos: number;
+    ingresos: number;
+}
+
 export interface CuponData {
     codigo: string;
     tipo: TipoDescuento;
@@ -463,6 +498,13 @@ export interface Ruta {
     notas?: string;
     paradas: Parada[];
     paradasPendientes: number;
+}
+
+export interface VehiculoData {
+    tipo: string;
+    patente: string;
+    refrigerado: boolean;
+    activo: boolean;
 }
 
 export interface RutaData {
@@ -575,6 +617,13 @@ export interface CuentaRegresiva {
 }
 
 /* ============ ms-config ============ */
+
+export interface EmpresaLogistica {
+    id: number;
+    nombre: string;
+    tipo: string;
+    activa: boolean;
+}
 
 export interface ZonaEnvio {
     id: number;

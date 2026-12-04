@@ -1,7 +1,7 @@
 // services/rutaService.ts · ms-rutas (rutas, paradas y vehículos)
 
 import apiClient from './apiClient';
-import type { Ruta, RutaData, Vehiculo } from '../types';
+import type { Ruta, RutaData, Vehiculo, VehiculoData } from '../types';
 
 export type AccionRuta = 'iniciar' | 'finalizar' | 'cancelar' | 'optimizar';
 
@@ -55,6 +55,29 @@ class RutaService {
     static async vehiculos(): Promise<Vehiculo[]> {
         const { data } = await apiClient.get<Vehiculo[]>('/vehiculos');
         return data;
+    }
+
+    static async actualizar(id: number, datos: RutaData): Promise<Ruta> {
+        const { data } = await apiClient.put<Ruta>(`/rutas/${id}`, datos);
+        return data;
+    }
+
+    static async eliminar(id: number): Promise<void> {
+        await apiClient.delete(`/rutas/${id}`);
+    }
+
+    static async crearVehiculo(datos: VehiculoData): Promise<Vehiculo> {
+        const { data } = await apiClient.post<Vehiculo>('/vehiculos', datos);
+        return data;
+    }
+
+    static async actualizarVehiculo(id: number, datos: VehiculoData): Promise<Vehiculo> {
+        const { data } = await apiClient.put<Vehiculo>(`/vehiculos/${id}`, datos);
+        return data;
+    }
+
+    static async eliminarVehiculo(id: number): Promise<void> {
+        await apiClient.delete(`/vehiculos/${id}`);
     }
 }
 

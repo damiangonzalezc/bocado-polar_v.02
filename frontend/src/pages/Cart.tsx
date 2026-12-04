@@ -76,7 +76,6 @@ const Cart: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Carrito</h1>
-                <span className="tag">EP13</span>
             </div>
             <div className="notice">RN-02: máximo 12,5 kg por formato. Las cantidades se ajustan de a 0,5 kg.</div>
             <ErrorNotice mensaje={error} onReintentar={refrescar} />

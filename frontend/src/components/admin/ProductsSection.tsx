@@ -1,211 +1,200 @@
-// components/admin/ProductsSection.tsx · Catálogo: productos (crear, editar, activar, eliminar) y categorías
+// components/admin/ProductsSection.tsx
+// Catálogo (ms-catalogo): productos, categorías y atributos (calibre, marca, formato), cada uno con
+// crear, editar y eliminar. Los productos además se activan / desactivan sin borrarlos.
 
-import React, { useState } from 'react';
-import Loader from '../Loader';
-import ErrorNotice from '../ErrorNotice';
-import FormField from '../FormField';
-import FormSummary from '../FormSummary';
+import React, { useMemo } from 'react';
+import CrudTable from './CrudTable';
+import type { CampoForm } from './FormDialog';
 import { useApi } from '../../hooks/useApi';
-import { useForm } from '../../hooks/useForm';
 import { useToast } from '../../hooks/useToast';
 import CatalogoService from '../../services/catalogoService';
 import ValidationService from '../../services/validationService';
 import FormatService from '../../services/formatService';
-import { erroresDeCampo, mensajeError } from '../../services/apiClient';
-import type { Producto } from '../../types';
+import { mensajeError } from '../../services/apiClient';
+import type { Atributo, Categoria, Producto, ProductoData } from '../../types';
 
-const VACIO = { sku: '', nombre: '', categoriaId: '', precioKg: '', costoKg: '', origen: '', alergenos: '', imagen: '', descripcion: '' };
+const V = ValidationService;
+/** Prefijo de los campos de atributos en el formulario del producto (atr:Calibre, atr:Marca…). */
+const ATR = 'atr:';
+
+const CAMPOS_CATEGORIA: CampoForm[] = [
+    { nombre: 'nombre', etiqueta: 'Nombre', reglas: [V.requerido('El nombre'), V.largo(3, 40)], atributos: { maxLength: 40 } },
+    { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', reglas: [V.largo(0, 200)] },
+];
+
+const valoresValidos = (v: string) => {
+    const lista = v.split(',').map((x) => x.trim()).filter(Boolean);
+    if (!lista.length) return 'Escribe al menos un valor.';
+    if (lista.some((x) => x.length > 40)) return 'Cada valor puede tener hasta 40 caracteres.';
+    return new Set(lista.map((x) => x.toLowerCase())).size === lista.length ? '' : 'Hay valores repetidos.';
+};
+const CAMPOS_ATRIBUTO: CampoForm[] = [
+    { nombre: 'nombre', etiqueta: 'Nombre', reglas: [V.requerido('El nombre'), V.largo(2, 30)], ayuda: 'Ej: Calibre, Marca, Formato.', atributos: { maxLength: 30 } },
+    { nombre: 'valores', etiqueta: 'Valores', tipo: 'textarea', reglas: [V.requerido('Los valores'), valoresValidos], ayuda: 'Separados por coma. Ej: Pequeño, Mediano, Grande.' },
+];
+const listaValores = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean);
 
 const ProductsSection: React.FC = () => {
     const { mostrar } = useToast();
     const productos = useApi(() => CatalogoService.listarProductos(true));
     const categorias = useApi(() => CatalogoService.listarCategorias());
-    const [editando, setEditando] = useState<Producto | null>(null);
-    const [mostrarForm, setMostrarForm] = useState(false);
-    const [guardando, setGuardando] = useState(false);
-    const [nuevaCat, setNuevaCat] = useState({ nombre: '', descripcion: '' });
-    const V = ValidationService;
+    const atributos = useApi(() => CatalogoService.atributos());
 
-    const form = useForm(
+    // El formulario del producto incluye un selector por cada atributo existente.
+    const camposProducto = useMemo<CampoForm[]>(() => [
+        { nombre: 'sku', etiqueta: 'SKU', reglas: [V.requerido('El SKU'), V.sku()], formato: (v) => v.trim().toUpperCase(), ayuda: 'Ej: SAL-001', atributos: { maxLength: 20 } },
+        { nombre: 'nombre', etiqueta: 'Nombre', reglas: [V.requerido('El nombre'), V.largo(3, 60)], atributos: { maxLength: 60 } },
         {
-            sku: { reglas: [V.requerido('El SKU'), V.sku()], formato: (v) => v.trim().toUpperCase() },
-            nombre: { reglas: [V.requerido('El nombre'), V.largo(3, 60)] },
-            categoriaId: { reglas: [V.requerido('La categoría')] },
-            precioKg: { reglas: [V.requerido('El precio'), V.rango(1, 1000000, 'CLP')] },
-            costoKg: { reglas: [V.requerido('El costo'), V.rango(0, 1000000, 'CLP')] },
-            origen: { reglas: [V.largo(0, 60)] },
-            alergenos: { reglas: [V.largo(0, 100)] },
-            imagen: { reglas: [V.largo(0, 255)] },
-            descripcion: { reglas: [V.largo(0, 500)] },
+            nombre: 'categoriaId', etiqueta: 'Categoría', tipo: 'select', reglas: [V.requerido('La categoría')],
+            opciones: [{ valor: '', texto: 'Selecciona…' }, ...(categorias.datos ?? []).map((c) => ({ valor: String(c.id), texto: c.nombre }))],
         },
-        VACIO,
-        'prod-',
-    );
+        { nombre: 'origen', etiqueta: 'Origen', reglas: [V.largo(0, 60)], atributos: { maxLength: 60 } },
+        { nombre: 'precioKg', etiqueta: 'Precio por kg (CLP)', tipo: 'number', reglas: [V.requerido('El precio'), V.rango(1, 1000000, 'CLP')], atributos: { min: 1 } },
+        { nombre: 'costoKg', etiqueta: 'Costo por kg (CLP)', tipo: 'number', reglas: [V.requerido('El costo'), V.rango(0, 1000000, 'CLP')], atributos: { min: 0 } },
+        ...(atributos.datos ?? []).map<CampoForm>((a) => ({
+            nombre: `${ATR}${a.nombre}`, etiqueta: a.nombre, tipo: 'select',
+            opciones: [{ valor: '', texto: 'Sin definir' }, ...a.valores.map((x) => ({ valor: x, texto: x }))],
+        })),
+        { nombre: 'alergenos', etiqueta: 'Alérgenos', reglas: [V.largo(0, 100)], atributos: { maxLength: 100 } },
+        { nombre: 'imagen', etiqueta: 'Imagen', reglas: [V.largo(0, 255)], ayuda: 'Ej: img/prod-salmon.jpg o una URL.' },
+        { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', reglas: [V.largo(0, 500)] },
+        { nombre: 'activo', etiqueta: 'Producto visible en la tienda', tipo: 'checkbox' },
+    ], [categorias.datos, atributos.datos]);
 
-    const abrir = (p: Producto | null) => {
-        setEditando(p);
-        setMostrarForm(true);
-        form.reiniciar(
-            p
-                ? {
-                    sku: p.sku, nombre: p.nombre, categoriaId: String(p.categoria.id), precioKg: String(p.precioKg), costoKg: String(p.costoKg),
-                    origen: p.origen ?? '', alergenos: p.alergenos ?? '', imagen: p.imagen ?? '', descripcion: p.descripcion ?? '',
-                }
-                : VACIO,
-        );
+    const aProducto = (v: Record<string, string>): ProductoData => ({
+        sku: v.sku.trim().toUpperCase(),
+        nombre: v.nombre.trim(),
+        categoriaId: Number(v.categoriaId),
+        precioKg: V.numero(v.precioKg),
+        costoKg: V.numero(v.costoKg),
+        origen: v.origen.trim() || undefined,
+        alergenos: v.alergenos.trim() || undefined,
+        imagen: v.imagen.trim() || undefined,
+        descripcion: v.descripcion.trim() || undefined,
+        activo: v.activo === '1',
+        atributos: Object.fromEntries(
+            Object.entries(v).filter(([k, val]) => k.startsWith(ATR) && val).map(([k, val]) => [k.slice(ATR.length), val]),
+        ),
+    });
+
+    const recargarTodo = async () => {
+        await Promise.all([productos.recargar(), categorias.recargar(), atributos.recargar()]);
     };
 
-    const guardar = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!form.validarTodo()) return;
-        const v = form.valores;
-        const datos = {
-            sku: v.sku.trim().toUpperCase(),
-            nombre: v.nombre.trim(),
-            categoriaId: Number(v.categoriaId),
-            precioKg: V.numero(v.precioKg),
-            costoKg: V.numero(v.costoKg),
-            origen: v.origen.trim() || undefined,
-            alergenos: v.alergenos.trim() || undefined,
-            imagen: v.imagen.trim() || undefined,
-            descripcion: v.descripcion.trim() || undefined,
-            atributos: editando?.atributos,
-            activo: editando?.activo ?? true,
-        };
-        setGuardando(true);
+    const alternarActivo = async (p: Producto) => {
         try {
-            if (editando) await CatalogoService.actualizarProducto(editando.id, datos);
-            else await CatalogoService.crearProducto(datos);
-            mostrar(editando ? 'Producto actualizado' : 'Producto creado');
-            setMostrarForm(false);
+            await CatalogoService.cambiarActivo(p.id, !p.activo);
+            mostrar(p.activo ? `${p.nombre} quedó oculto en la tienda` : `${p.nombre} vuelve a la tienda`);
             void productos.recargar();
-        } catch (err) {
-            form.erroresServidor(erroresDeCampo(err), mensajeError(err));
-        } finally {
-            setGuardando(false);
+        } catch (e) {
+            mostrar(mensajeError(e), 'error');
         }
     };
 
-    const accion = async (fn: () => Promise<unknown>, exito: string) => {
-        try {
-            await fn();
-            mostrar(exito);
-            void productos.recargar();
-            void categorias.recargar();
-        } catch (err) {
-            mostrar(mensajeError(err), 'error');
-        }
-    };
-
-    const crearCategoria = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (nuevaCat.nombre.trim().length < 3) {
-            mostrar('El nombre de la categoría debe tener al menos 3 caracteres.', 'error');
-            return;
-        }
-        await accion(() => CatalogoService.crearCategoria(nuevaCat.nombre.trim(), nuevaCat.descripcion.trim()), 'Categoría creada');
-        setNuevaCat({ nombre: '', descripcion: '' });
-    };
+    const enUso = (c: Categoria) => (productos.datos ?? []).filter((p) => p.categoria.id === c.id).length;
 
     return (
         <section aria-labelledby="cat-titulo">
-            <div className="section-title">
-                <h1 id="cat-titulo">Catálogo</h1>
-                <button type="button" className="btn" onClick={() => abrir(null)}>Nuevo producto</button>
-            </div>
+            <div className="section-title"><h1 id="cat-titulo">Catálogo</h1></div>
 
-            {mostrarForm && (
-                <form className="card form" noValidate onSubmit={guardar} aria-label={editando ? `Editar ${editando.nombre}` : 'Nuevo producto'}>
-                    <h2>{editando ? `Editar ${editando.nombre}` : 'Nuevo producto'}</h2>
-                    <FormSummary mensaje={form.resumen} />
-                    <div className="two">
-                        <FormField id="prod-sku" label="SKU" hint="Ej: SAL-001" error={form.errores.sku}><input {...form.campo('sku')} /></FormField>
-                        <FormField id="prod-nombre" label="Nombre" error={form.errores.nombre}><input {...form.campo('nombre')} /></FormField>
-                        <FormField id="prod-categoriaId" label="Categoría" error={form.errores.categoriaId}>
-                            <select {...form.campo('categoriaId', 'select')}>
-                                <option value="">Selecciona…</option>
-                                {(categorias.datos ?? []).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                            </select>
-                        </FormField>
-                        <FormField id="prod-origen" label="Origen" error={form.errores.origen}><input {...form.campo('origen')} /></FormField>
-                        <FormField id="prod-precioKg" label="Precio por kg (CLP)" error={form.errores.precioKg}><input {...form.campo('precioKg')} type="number" min={1} /></FormField>
-                        <FormField id="prod-costoKg" label="Costo por kg (CLP)" error={form.errores.costoKg}><input {...form.campo('costoKg')} type="number" min={0} /></FormField>
-                        <FormField id="prod-alergenos" label="Alérgenos" error={form.errores.alergenos}><input {...form.campo('alergenos')} /></FormField>
-                        <FormField id="prod-imagen" label="Imagen" hint="Ej: img/prod-salmon.jpg o una URL" error={form.errores.imagen}><input {...form.campo('imagen')} /></FormField>
-                    </div>
-                    <FormField id="prod-descripcion" label="Descripción" error={form.errores.descripcion}>
-                        <textarea {...form.campo('descripcion')} className={`${form.clase('descripcion')} textarea`} />
-                    </FormField>
-                    <div className="btn-row">
-                        <button className="btn" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-                        <button type="button" className="btn secondary" onClick={() => setMostrarForm(false)}>Cancelar</button>
-                    </div>
-                </form>
-            )}
+            <CrudTable<Producto>
+                id="productos"
+                titulo="Productos"
+                nombre={{ singular: 'producto', articulo: 'el' }}
+                datos={productos.datos}
+                cargando={productos.cargando}
+                error={productos.error}
+                recargar={recargarTodo}
+                clave={(p) => p.id}
+                etiqueta={(p) => p.nombre}
+                textoBusqueda={(p) => `${p.sku} ${p.nombre} ${p.categoria.nombre}`}
+                columnas={[
+                    {
+                        etiqueta: 'Producto',
+                        celda: (p) => (
+                            <div className="crud__producto">
+                                <img src={FormatService.imagenProducto(p)} alt="" width={56} height={35} />
+                                <div><strong>{p.nombre}</strong><br /><small className="muted">{p.sku}</small></div>
+                            </div>
+                        ),
+                    },
+                    { etiqueta: 'Categoría', celda: (p) => p.categoria.nombre },
+                    { etiqueta: 'Precio/kg', celda: (p) => FormatService.dinero(p.precioKg) },
+                    { etiqueta: 'Margen', celda: (p) => `${String(p.margen).replace('.', ',')}%` },
+                    {
+                        etiqueta: 'En tienda',
+                        celda: (p) => (
+                            <button type="button" className={`switch${p.activo ? ' on' : ''}`} role="switch" aria-checked={p.activo}
+                                aria-label={`${p.nombre} ${p.activo ? 'visible' : 'oculto'} en la tienda`} onClick={() => void alternarActivo(p)}>
+                                <span />{p.activo ? 'Visible' : 'Oculto'}
+                            </button>
+                        ),
+                    },
+                ]}
+                campos={camposProducto}
+                nuevo={{
+                    sku: '', nombre: '', categoriaId: '', precioKg: '', costoKg: '', origen: '', alergenos: '', imagen: '', descripcion: '', activo: '1',
+                    ...Object.fromEntries((atributos.datos ?? []).map((a) => [`${ATR}${a.nombre}`, ''])),
+                }}
+                aFormulario={(p) => ({
+                    sku: p.sku, nombre: p.nombre, categoriaId: String(p.categoria.id), precioKg: String(p.precioKg), costoKg: String(p.costoKg),
+                    origen: p.origen ?? '', alergenos: p.alergenos ?? '', imagen: p.imagen ?? '', descripcion: p.descripcion ?? '', activo: p.activo ? '1' : '',
+                    ...Object.fromEntries((atributos.datos ?? []).map((a) => [`${ATR}${a.nombre}`, p.atributos?.[a.nombre] ?? ''])),
+                })}
+                crear={(v) => CatalogoService.crearProducto(aProducto(v))}
+                actualizar={(p, v) => CatalogoService.actualizarProducto(p.id, aProducto(v))}
+                eliminar={(p) => CatalogoService.eliminarProducto(p.id)}
+                avisoEliminar={(p) => `Si ${p.nombre} todavía tiene stock en bodega, el sistema no dejará borrarlo: en ese caso ocúltalo con el interruptor «En tienda».`}
+            />
 
-            <ErrorNotice mensaje={productos.error} onReintentar={productos.recargar} />
-            {productos.cargando ? <Loader /> : (
-                <div className="table-wrap">
-                    <table>
-                        <caption className="visually-hidden">Productos</caption>
-                        <thead>
-                            <tr><th scope="col">SKU</th><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col">Precio/kg</th><th scope="col">Margen</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
-                        </thead>
-                        <tbody>
-                            {(productos.datos ?? []).map((p) => (
-                                <tr key={p.id}>
-                                    <td>{p.sku}</td>
-                                    <td>{p.nombre}</td>
-                                    <td>{p.categoria.nombre}</td>
-                                    <td>{FormatService.dinero(p.precioKg)}</td>
-                                    <td>{String(p.margen).replace('.', ',')}%</td>
-                                    <td>{p.activo ? <span className="tag">Activo</span> : <span className="tag danger">Inactivo</span>}</td>
-                                    <td>
-                                        <div className="btn-row" style={{ marginTop: 0 }}>
-                                            <button type="button" className="btn secondary small" onClick={() => abrir(p)}>Editar</button>
-                                            <button type="button" className="btn secondary small" onClick={() => accion(() => CatalogoService.cambiarActivo(p.id, !p.activo), p.activo ? 'Producto desactivado' : 'Producto activado')}>
-                                                {p.activo ? 'Desactivar' : 'Activar'}
-                                            </button>
-                                            <button type="button" className="btn danger small" onClick={() => window.confirm(`¿Eliminar ${p.nombre}?`) && accion(() => CatalogoService.eliminarProducto(p.id), 'Producto eliminado')}>
-                                                Eliminar
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+            <div className="grid cols-2 crud-grid">
+                <CrudTable<Categoria>
+                    id="categorias"
+                    titulo="Categorías"
+                    nombre={{ singular: 'categoría', articulo: 'la' }}
+                    datos={categorias.datos}
+                    cargando={categorias.cargando}
+                    error={categorias.error}
+                    recargar={recargarTodo}
+                    clave={(c) => c.id}
+                    etiqueta={(c) => `la categoría ${c.nombre}`}
+                    columnas={[
+                        { etiqueta: 'Categoría', celda: (c) => <><strong>{c.nombre}</strong>{c.descripcion && <><br /><small className="muted">{c.descripcion}</small></>}</> },
+                        { etiqueta: 'Productos', celda: (c) => enUso(c) },
+                    ]}
+                    campos={CAMPOS_CATEGORIA}
+                    nuevo={{ nombre: '', descripcion: '' }}
+                    aFormulario={(c) => ({ nombre: c.nombre, descripcion: c.descripcion ?? '' })}
+                    crear={(v) => CatalogoService.crearCategoria(v.nombre.trim(), v.descripcion.trim())}
+                    actualizar={(c, v) => CatalogoService.actualizarCategoria(c.id, v.nombre.trim(), v.descripcion.trim())}
+                    eliminar={(c) => CatalogoService.eliminarCategoria(c.id)}
+                    avisoEliminar={(c) => (enUso(c) > 0
+                        ? `Tiene ${enUso(c)} producto(s): muévelos a otra categoría antes de eliminarla.`
+                        : 'La categoría se borra para siempre.')}
+                />
 
-            <h2 style={{ marginTop: 28 }}>Categorías</h2>
-            <div className="grid cols-2">
-                <div className="table-wrap">
-                    <table>
-                        <thead><tr><th scope="col">Categoría</th><th scope="col">Descripción</th><th scope="col"><span className="visually-hidden">Acciones</span></th></tr></thead>
-                        <tbody>
-                            {(categorias.datos ?? []).map((c) => (
-                                <tr key={c.id}>
-                                    <td>{c.nombre}</td>
-                                    <td>{c.descripcion}</td>
-                                    <td><button type="button" className="btn danger small" onClick={() => window.confirm(`¿Eliminar la categoría ${c.nombre}?`) && accion(() => CatalogoService.eliminarCategoria(c.id), 'Categoría eliminada')}>Eliminar</button></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-                <form className="card form" onSubmit={crearCategoria} aria-label="Nueva categoría">
-                    <h3>Nueva categoría</h3>
-                    <div className="field">
-                        <label htmlFor="cat-nombre">Nombre</label>
-                        <input id="cat-nombre" className="input" maxLength={40} value={nuevaCat.nombre} onChange={(e) => setNuevaCat({ ...nuevaCat, nombre: e.target.value })} />
-                    </div>
-                    <div className="field">
-                        <label htmlFor="cat-desc">Descripción</label>
-                        <input id="cat-desc" className="input" maxLength={200} value={nuevaCat.descripcion} onChange={(e) => setNuevaCat({ ...nuevaCat, descripcion: e.target.value })} />
-                    </div>
-                    <button className="btn">Crear categoría</button>
-                </form>
+                <CrudTable<Atributo>
+                    id="atributos"
+                    titulo="Atributos"
+                    nombre={{ singular: 'atributo', articulo: 'el' }}
+                    datos={atributos.datos}
+                    cargando={atributos.cargando}
+                    error={atributos.error}
+                    recargar={recargarTodo}
+                    clave={(a) => a.id}
+                    etiqueta={(a) => `el atributo ${a.nombre}`}
+                    columnas={[
+                        { etiqueta: 'Atributo', celda: (a) => <strong>{a.nombre}</strong> },
+                        { etiqueta: 'Valores', celda: (a) => <div className="chips">{a.valores.map((x) => <span key={x} className="tag">{x}</span>)}</div> },
+                    ]}
+                    campos={CAMPOS_ATRIBUTO}
+                    nuevo={{ nombre: '', valores: '' }}
+                    aFormulario={(a) => ({ nombre: a.nombre, valores: a.valores.join(', ') })}
+                    crear={(v) => CatalogoService.crearAtributo(v.nombre.trim(), listaValores(v.valores))}
+                    actualizar={(a, v) => CatalogoService.actualizarAtributo(a.id, v.nombre.trim(), listaValores(v.valores))}
+                    eliminar={(a) => CatalogoService.eliminarAtributo(a.id)}
+                    avisoEliminar={() => 'Los productos que tenían este atributo lo conservan, pero ya no podrás elegirlo en el formulario.'}
+                />
             </div>
         </section>
     );

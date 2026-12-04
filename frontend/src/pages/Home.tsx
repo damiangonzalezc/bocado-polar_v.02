@@ -78,17 +78,14 @@ const Home: React.FC = () => {
                     <article className="card">
                         <h3>❄️ Cadena de frío</h3>
                         <p>Cada lote se almacena y transporta entre -14°C y -18°C, con alerta si supera -15°C (RN-01).</p>
-                        <span className="tag">EP06</span>
                     </article>
                     <article className="card">
                         <h3>🏷️ Trazabilidad FEFO</h3>
                         <p>Primero en vencer, primero en salir: el lote y su vencimiento visibles en cada producto.</p>
-                        <span className="tag">EP08</span>
                     </article>
                     <article className="card">
                         <h3>🚚 Entrega refrigerada</h3>
                         <p>Elige comuna y bloque horario, y sigue tu pedido desde el pago hasta la puerta.</p>
-                        <span className="tag">EP18 · EP20</span>
                     </article>
                 </div>
             </section>

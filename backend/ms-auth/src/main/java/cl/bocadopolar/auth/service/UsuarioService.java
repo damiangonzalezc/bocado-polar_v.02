@@ -77,7 +77,11 @@ public class UsuarioService {
         u.setApellido(req.apellido().trim());
         u.setTelefono(req.telefono() == null || req.telefono().isBlank() ? null : req.telefono().trim());
         u.setRut(Validaciones.rut(req.rut()));
-        return repository.save(u);
+        Usuario guardado = repository.save(u);
+        if (guardado.getRol() == Rol.REPARTIDOR) {
+            repartoClient.actualizarRepartidor(guardado);
+        }
+        return guardado;
     }
 
     /** CU-01.04 Activo / Bloqueado / Eliminado / Suspendido. El admin original no se toca. */
@@ -88,6 +92,9 @@ public class UsuarioService {
         u.setEstado(nuevo);
         if (nuevo != EstadoUsuario.ACTIVO) {
             revocarSesiones(u.getId());
+            if (u.getRol() == Rol.REPARTIDOR) {
+                repartoClient.fueraDeServicio(u.getId());
+            }
         }
         return repository.save(u);
     }

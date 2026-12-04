@@ -75,9 +75,12 @@ const ProductDetail: React.FC = () => {
 
     return (
         <>
+            <Link className="back-link" to="/catalogo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+                Volver al catálogo
+            </Link>
             <div className="section-title">
                 <h1>Ficha técnica</h1>
-                <span className="tag">HU011 · HU016 · HU017</span>
             </div>
             <section className="card" aria-live="polite">
                 <div className="grid cols-2">
@@ -135,7 +138,6 @@ const ProductDetail: React.FC = () => {
                     </div>
                 </div>
             </section>
-            <p><Link to="/catalogo">← Volver al catálogo</Link></p>
         </>
     );
 };

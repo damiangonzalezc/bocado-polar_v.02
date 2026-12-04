@@ -160,7 +160,6 @@ const Payment: React.FC = () => {
         <>
             <div className="section-title">
                 <h1>Pago</h1>
-                <span className="tag">EP15 · EP16 · HU031 · HU032</span>
             </div>
             <Steps pasos={PASOS_COMPRA} actual={2} etiqueta="Pasos de compra" />
             <section className="grid cols-2" aria-label="Resumen y método de pago">

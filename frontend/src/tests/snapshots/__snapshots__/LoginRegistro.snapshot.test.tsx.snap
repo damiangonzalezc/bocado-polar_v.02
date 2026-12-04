@@ -8,11 +8,6 @@ exports[`Snapshots del inicio de sesión > 1. login vacío 1`] = `
     <h1>
       Iniciar sesión
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU003
-    </span>
   </div>
   <section
     aria-labelledby="login-titulo"
@@ -47,12 +42,6 @@ exports[`Snapshots del inicio de sesión > 1. login vacío 1`] = `
           type="email"
           value=""
         />
-        <small
-          class="hint"
-          id="login-email-hint"
-        >
-          Prueba: cliente@bocado.cl
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -78,12 +67,6 @@ exports[`Snapshots del inicio de sesión > 1. login vacío 1`] = `
           type="password"
           value=""
         />
-        <small
-          class="hint"
-          id="login-password-hint"
-        >
-          Prueba: PolarCliente#26
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -114,11 +97,208 @@ exports[`Snapshots del inicio de sesión > 1. login vacío 1`] = `
         Crear cuenta
       </a>
     </p>
-    <p
-      class="muted"
+    <details
+      class="demo-accounts"
     >
-      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-    </p>
+      <summary>
+        Cuentas de prueba
+      </summary>
+      <div
+        class="table-wrap"
+      >
+        <table>
+          <caption
+            class="visually-hidden"
+          >
+            Cuentas de prueba para revisar cada rol
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+              >
+                Rol
+              </th>
+              <th
+                scope="col"
+              >
+                Correo
+              </th>
+              <th
+                scope="col"
+              >
+                Contraseña
+              </th>
+              <th
+                scope="col"
+              >
+                <span
+                  class="visually-hidden"
+                >
+                  Acción
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Cliente
+              </td>
+              <td>
+                cliente@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarCliente#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Cliente"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Administrador
+              </td>
+              <td>
+                admin@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarAdmin#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Administrador"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Ventas
+              </td>
+              <td>
+                ventas@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarVentas#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Ventas"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Bodega
+              </td>
+              <td>
+                bodega@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarBodega#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Bodega"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Soporte
+              </td>
+              <td>
+                soporte@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarSoporte#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Soporte"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor
+              </td>
+              <td>
+                reparto@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor 2
+              </td>
+              <td>
+                reparto2@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor 2"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </DocumentFragment>
 `;
@@ -131,11 +311,6 @@ exports[`Snapshots del inicio de sesión > 2. login con errores después de envi
     <h1>
       Iniciar sesión
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU003
-    </span>
   </div>
   <section
     aria-labelledby="login-titulo"
@@ -176,12 +351,6 @@ exports[`Snapshots del inicio de sesión > 2. login con errores después de envi
           type="email"
           value=""
         />
-        <small
-          class="hint"
-          id="login-email-hint"
-        >
-          Prueba: cliente@bocado.cl
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -209,12 +378,6 @@ exports[`Snapshots del inicio de sesión > 2. login con errores después de envi
           type="password"
           value=""
         />
-        <small
-          class="hint"
-          id="login-password-hint"
-        >
-          Prueba: PolarCliente#26
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -247,11 +410,208 @@ exports[`Snapshots del inicio de sesión > 2. login con errores después de envi
         Crear cuenta
       </a>
     </p>
-    <p
-      class="muted"
+    <details
+      class="demo-accounts"
     >
-      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-    </p>
+      <summary>
+        Cuentas de prueba
+      </summary>
+      <div
+        class="table-wrap"
+      >
+        <table>
+          <caption
+            class="visually-hidden"
+          >
+            Cuentas de prueba para revisar cada rol
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+              >
+                Rol
+              </th>
+              <th
+                scope="col"
+              >
+                Correo
+              </th>
+              <th
+                scope="col"
+              >
+                Contraseña
+              </th>
+              <th
+                scope="col"
+              >
+                <span
+                  class="visually-hidden"
+                >
+                  Acción
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Cliente
+              </td>
+              <td>
+                cliente@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarCliente#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Cliente"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Administrador
+              </td>
+              <td>
+                admin@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarAdmin#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Administrador"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Ventas
+              </td>
+              <td>
+                ventas@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarVentas#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Ventas"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Bodega
+              </td>
+              <td>
+                bodega@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarBodega#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Bodega"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Soporte
+              </td>
+              <td>
+                soporte@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarSoporte#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Soporte"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor
+              </td>
+              <td>
+                reparto@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor 2
+              </td>
+              <td>
+                reparto2@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor 2"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </DocumentFragment>
 `;
@@ -264,11 +624,6 @@ exports[`Snapshots del inicio de sesión > 3. login con credenciales incorrectas
     <h1>
       Iniciar sesión
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU003
-    </span>
   </div>
   <section
     aria-labelledby="login-titulo"
@@ -309,12 +664,6 @@ exports[`Snapshots del inicio de sesión > 3. login con credenciales incorrectas
           type="email"
           value="cliente@bocado.cl"
         />
-        <small
-          class="hint"
-          id="login-email-hint"
-        >
-          Prueba: cliente@bocado.cl
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -340,12 +689,6 @@ exports[`Snapshots del inicio de sesión > 3. login con credenciales incorrectas
           type="password"
           value="Equivocada1"
         />
-        <small
-          class="hint"
-          id="login-password-hint"
-        >
-          Prueba: PolarCliente#26
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -376,11 +719,208 @@ exports[`Snapshots del inicio de sesión > 3. login con credenciales incorrectas
         Crear cuenta
       </a>
     </p>
-    <p
-      class="muted"
+    <details
+      class="demo-accounts"
     >
-      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-    </p>
+      <summary>
+        Cuentas de prueba
+      </summary>
+      <div
+        class="table-wrap"
+      >
+        <table>
+          <caption
+            class="visually-hidden"
+          >
+            Cuentas de prueba para revisar cada rol
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+              >
+                Rol
+              </th>
+              <th
+                scope="col"
+              >
+                Correo
+              </th>
+              <th
+                scope="col"
+              >
+                Contraseña
+              </th>
+              <th
+                scope="col"
+              >
+                <span
+                  class="visually-hidden"
+                >
+                  Acción
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Cliente
+              </td>
+              <td>
+                cliente@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarCliente#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Cliente"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Administrador
+              </td>
+              <td>
+                admin@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarAdmin#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Administrador"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Ventas
+              </td>
+              <td>
+                ventas@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarVentas#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Ventas"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Bodega
+              </td>
+              <td>
+                bodega@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarBodega#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Bodega"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Soporte
+              </td>
+              <td>
+                soporte@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarSoporte#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Soporte"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor
+              </td>
+              <td>
+                reparto@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor 2
+              </td>
+              <td>
+                reparto2@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor 2"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </DocumentFragment>
 `;
@@ -393,11 +933,6 @@ exports[`Snapshots del inicio de sesión > 4. login con una sesión ya iniciada 
     <h1>
       Iniciar sesión
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU003
-    </span>
   </div>
   <p
     class="notice success"
@@ -449,12 +984,6 @@ exports[`Snapshots del inicio de sesión > 4. login con una sesión ya iniciada 
           type="email"
           value=""
         />
-        <small
-          class="hint"
-          id="login-email-hint"
-        >
-          Prueba: cliente@bocado.cl
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -480,12 +1009,6 @@ exports[`Snapshots del inicio de sesión > 4. login con una sesión ya iniciada 
           type="password"
           value=""
         />
-        <small
-          class="hint"
-          id="login-password-hint"
-        >
-          Prueba: PolarCliente#26
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -516,11 +1039,208 @@ exports[`Snapshots del inicio de sesión > 4. login con una sesión ya iniciada 
         Crear cuenta
       </a>
     </p>
-    <p
-      class="muted"
+    <details
+      class="demo-accounts"
     >
-      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-    </p>
+      <summary>
+        Cuentas de prueba
+      </summary>
+      <div
+        class="table-wrap"
+      >
+        <table>
+          <caption
+            class="visually-hidden"
+          >
+            Cuentas de prueba para revisar cada rol
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+              >
+                Rol
+              </th>
+              <th
+                scope="col"
+              >
+                Correo
+              </th>
+              <th
+                scope="col"
+              >
+                Contraseña
+              </th>
+              <th
+                scope="col"
+              >
+                <span
+                  class="visually-hidden"
+                >
+                  Acción
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Cliente
+              </td>
+              <td>
+                cliente@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarCliente#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Cliente"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Administrador
+              </td>
+              <td>
+                admin@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarAdmin#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Administrador"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Ventas
+              </td>
+              <td>
+                ventas@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarVentas#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Ventas"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Bodega
+              </td>
+              <td>
+                bodega@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarBodega#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Bodega"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Soporte
+              </td>
+              <td>
+                soporte@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarSoporte#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Soporte"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor
+              </td>
+              <td>
+                reparto@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor 2
+              </td>
+              <td>
+                reparto2@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor 2"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </DocumentFragment>
 `;
@@ -533,11 +1253,6 @@ exports[`Snapshots del inicio de sesión > 5. login que viene de otra página (?
     <h1>
       Iniciar sesión
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU003
-    </span>
   </div>
   <section
     aria-labelledby="login-titulo"
@@ -572,12 +1287,6 @@ exports[`Snapshots del inicio de sesión > 5. login que viene de otra página (?
           type="email"
           value=""
         />
-        <small
-          class="hint"
-          id="login-email-hint"
-        >
-          Prueba: cliente@bocado.cl
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -603,12 +1312,6 @@ exports[`Snapshots del inicio de sesión > 5. login que viene de otra página (?
           type="password"
           value=""
         />
-        <small
-          class="hint"
-          id="login-password-hint"
-        >
-          Prueba: PolarCliente#26
-        </small>
         <span
           aria-live="polite"
           class="error-message"
@@ -639,11 +1342,208 @@ exports[`Snapshots del inicio de sesión > 5. login que viene de otra página (?
         Crear cuenta
       </a>
     </p>
-    <p
-      class="muted"
+    <details
+      class="demo-accounts"
     >
-      Cuentas demo: admin@bocado.cl (PolarAdmin#26), ventas@bocado.cl (PolarVentas#26), bodega@bocado.cl (PolarBodega#26), soporte@bocado.cl (PolarSoporte#26), reparto@bocado.cl y reparto2@bocado.cl (PolarReparto#26).
-    </p>
+      <summary>
+        Cuentas de prueba
+      </summary>
+      <div
+        class="table-wrap"
+      >
+        <table>
+          <caption
+            class="visually-hidden"
+          >
+            Cuentas de prueba para revisar cada rol
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+              >
+                Rol
+              </th>
+              <th
+                scope="col"
+              >
+                Correo
+              </th>
+              <th
+                scope="col"
+              >
+                Contraseña
+              </th>
+              <th
+                scope="col"
+              >
+                <span
+                  class="visually-hidden"
+                >
+                  Acción
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Cliente
+              </td>
+              <td>
+                cliente@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarCliente#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Cliente"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Administrador
+              </td>
+              <td>
+                admin@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarAdmin#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Administrador"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Ventas
+              </td>
+              <td>
+                ventas@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarVentas#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Ventas"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Bodega
+              </td>
+              <td>
+                bodega@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarBodega#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Bodega"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Soporte
+              </td>
+              <td>
+                soporte@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarSoporte#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Soporte"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor
+              </td>
+              <td>
+                reparto@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Repartidor 2
+              </td>
+              <td>
+                reparto2@bocado.cl
+              </td>
+              <td>
+                <code>
+                  PolarReparto#26
+                </code>
+              </td>
+              <td>
+                <button
+                  aria-label="Usar la cuenta Repartidor 2"
+                  class="btn ghost small"
+                  type="button"
+                >
+                  Usar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </DocumentFragment>
 `;
@@ -656,11 +1556,6 @@ exports[`Snapshots del registro > 6. registro vacío con las comunas cargadas 1`
     <h1>
       Crear cuenta
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU005 · HU006
-    </span>
   </div>
   <section
     aria-labelledby="registro-titulo"
@@ -865,6 +1760,23 @@ exports[`Snapshots del registro > 6. registro vacío con las comunas cargadas 1`
           type="password"
           value=""
         />
+        <ul
+          aria-label="Requisitos de la contraseña"
+          class="pw-rules"
+        >
+          <li>
+            8 o más caracteres
+          </li>
+          <li>
+            Una mayúscula
+          </li>
+          <li>
+            Una minúscula
+          </li>
+          <li>
+            Un número
+          </li>
+        </ul>
         <small
           class="hint"
           id="password-hint"
@@ -877,23 +1789,6 @@ exports[`Snapshots del registro > 6. registro vacío con las comunas cargadas 1`
           id="password-error"
         />
       </div>
-      <ul
-        aria-label="Requisitos de la contraseña"
-        class="pw-rules"
-      >
-        <li>
-          8 o más caracteres
-        </li>
-        <li>
-          Una mayúscula
-        </li>
-        <li>
-          Una minúscula
-        </li>
-        <li>
-          Un número
-        </li>
-      </ul>
       <div
         class="field"
       >
@@ -1054,11 +1949,6 @@ exports[`Snapshots del registro > 7. registro con errores después de enviar vac
     <h1>
       Crear cuenta
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU005 · HU006
-    </span>
   </div>
   <section
     aria-labelledby="registro-titulo"
@@ -1279,6 +2169,23 @@ exports[`Snapshots del registro > 7. registro con errores después de enviar vac
           type="password"
           value=""
         />
+        <ul
+          aria-label="Requisitos de la contraseña"
+          class="pw-rules"
+        >
+          <li>
+            8 o más caracteres
+          </li>
+          <li>
+            Una mayúscula
+          </li>
+          <li>
+            Una minúscula
+          </li>
+          <li>
+            Un número
+          </li>
+        </ul>
         <small
           class="hint"
           id="password-hint"
@@ -1293,23 +2200,6 @@ exports[`Snapshots del registro > 7. registro con errores después de enviar vac
           La contraseña es un dato obligatorio.
         </span>
       </div>
-      <ul
-        aria-label="Requisitos de la contraseña"
-        class="pw-rules"
-      >
-        <li>
-          8 o más caracteres
-        </li>
-        <li>
-          Una mayúscula
-        </li>
-        <li>
-          Una minúscula
-        </li>
-        <li>
-          Un número
-        </li>
-      </ul>
       <div
         class="field"
       >
@@ -1478,11 +2368,6 @@ exports[`Snapshots del registro > 8. registro con teléfono formateado y contras
     <h1>
       Crear cuenta
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU005 · HU006
-    </span>
   </div>
   <section
     aria-labelledby="registro-titulo"
@@ -1687,6 +2572,31 @@ exports[`Snapshots del registro > 8. registro con teléfono formateado y contras
           type="password"
           value="Bocado2026"
         />
+        <ul
+          aria-label="Requisitos de la contraseña"
+          class="pw-rules"
+        >
+          <li
+            class="ok"
+          >
+            8 o más caracteres
+          </li>
+          <li
+            class="ok"
+          >
+            Una mayúscula
+          </li>
+          <li
+            class="ok"
+          >
+            Una minúscula
+          </li>
+          <li
+            class="ok"
+          >
+            Un número
+          </li>
+        </ul>
         <small
           class="hint"
           id="password-hint"
@@ -1699,31 +2609,6 @@ exports[`Snapshots del registro > 8. registro con teléfono formateado y contras
           id="password-error"
         />
       </div>
-      <ul
-        aria-label="Requisitos de la contraseña"
-        class="pw-rules"
-      >
-        <li
-          class="ok"
-        >
-          8 o más caracteres
-        </li>
-        <li
-          class="ok"
-        >
-          Una mayúscula
-        </li>
-        <li
-          class="ok"
-        >
-          Una minúscula
-        </li>
-        <li
-          class="ok"
-        >
-          Un número
-        </li>
-      </ul>
       <div
         class="field"
       >
@@ -1884,11 +2769,6 @@ exports[`Snapshots del registro > 9. registro con una sesión ya iniciada 1`] = 
     <h1>
       Crear cuenta
     </h1>
-    <span
-      class="tag"
-    >
-      HU001 · HU005 · HU006
-    </span>
   </div>
   <p
     class="notice success"
@@ -2110,6 +2990,23 @@ exports[`Snapshots del registro > 9. registro con una sesión ya iniciada 1`] = 
           type="password"
           value=""
         />
+        <ul
+          aria-label="Requisitos de la contraseña"
+          class="pw-rules"
+        >
+          <li>
+            8 o más caracteres
+          </li>
+          <li>
+            Una mayúscula
+          </li>
+          <li>
+            Una minúscula
+          </li>
+          <li>
+            Un número
+          </li>
+        </ul>
         <small
           class="hint"
           id="password-hint"
@@ -2122,23 +3019,6 @@ exports[`Snapshots del registro > 9. registro con una sesión ya iniciada 1`] = 
           id="password-error"
         />
       </div>
-      <ul
-        aria-label="Requisitos de la contraseña"
-        class="pw-rules"
-      >
-        <li>
-          8 o más caracteres
-        </li>
-        <li>
-          Una mayúscula
-        </li>
-        <li>
-          Una minúscula
-        </li>
-        <li>
-          Un número
-        </li>
-      </ul>
       <div
         class="field"
       >
